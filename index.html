@@ -4,71 +4,278 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สมุดเทรด">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#06090a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f6f5" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>สมุดเทรด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#6b7280;--bd:#e5e7eb;--ac:#2563eb;--pos:#16a34a;--neg:#dc2626}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#e8eaed;--mut:#8b93a1;--bd:#262c36;--ac:#5b8cff;--pos:#34d399;--neg:#f87171}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Sarabun",sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-main{max-width:760px;margin:auto;padding:16px}
-h1{font-size:20px;margin:0 0 4px}
-h2{font-size:14px;margin:20px 0 8px;color:var(--mut);font-weight:600}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.k{font-size:12px;color:var(--mut)}
-.v{font-size:20px;font-weight:700}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-input,select,textarea,button{font:inherit;color:inherit}
-input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-button{border:0;border-radius:8px;padding:10px 14px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
-button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
-button.d{background:var(--neg)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
+:root{--bg:#06090a;--s1:#0e1413;--s2:#141b1a;--bd:#1c2624;--bd2:#2a3532;--tx:#edf3f0;--mut:#8b9b96;--ac:#10b981;--ac2:#34d399;--acd:#0c2c23;--gold:#d9b86c;--pos:#34d399;--neg:#f87171;--sh:0 12px 40px -16px #000c;--hero:linear-gradient(135deg,#1d5545 0%,#10302a 55%,#0b1c19 100%);color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f6f5;--s1:#fff;--s2:#eef3f1;--bd:#e0e8e5;--bd2:#cdd8d4;--tx:#0d1815;--mut:#60726c;--ac:#0d9f6e;--ac2:#0b8a5e;--acd:#dcf5ec;--gold:#a67c1a;--pos:#0b8a5e;--neg:#dc2626;--sh:0 12px 30px -18px #0004;--hero:linear-gradient(135deg,#0f6b52,#0b4a3b 60%,#093a2f);color-scheme:light}}
+:root[data-theme=light]{--bg:#f3f6f5;--s1:#fff;--s2:#eef3f1;--bd:#e0e8e5;--bd2:#cdd8d4;--tx:#0d1815;--mut:#60726c;--ac:#0d9f6e;--ac2:#0b8a5e;--acd:#dcf5ec;--gold:#a67c1a;--pos:#0b8a5e;--neg:#dc2626;--sh:0 12px 30px -18px #0004;--hero:linear-gradient(135deg,#0f6b52,#0b4a3b 60%,#093a2f);color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+button,a,label,input,select{touch-action:manipulation}
+@media(max-width:959px){input,select,textarea{font-size:16px}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Anuphan,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.num,.kpi b,.hero b,.v{font-family:Manrope,Anuphan,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.shell{display:flex;min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:286px;max-width:86vw;background:var(--s1);border-right:1px solid var(--bd);padding:20px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:3px;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:40;overflow:auto}
+.side.open{transform:none;box-shadow:var(--sh)}
+.scrim{position:fixed;inset:0;background:#000a;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.side.open+.scrim{opacity:1;pointer-events:auto}
+.content{flex:1;min-width:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd)}
+.top h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.2px}
+main{max-width:1080px;margin:auto;padding:18px 16px calc(120px + env(safe-area-inset-bottom))}
+main>*{animation:up .4s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 16px}
+.logo{width:46px;height:46px;border-radius:15px;background:var(--acd);color:var(--ac2);display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent)}
+.grp{font-size:11.5px;color:var(--mut);margin:18px 12px 6px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.nv{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:15px;color:var(--mut);text-decoration:none;font-weight:600;transition:background .15s}
+.nv:hover{background:var(--s2)}
+.nv.on{background:var(--acd);color:var(--ac2)}
+.sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:6px 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ac2);flex:none}
+.sw{display:inline-flex;background:var(--s2);border:1px solid var(--bd);border-radius:99px;padding:4px}
+.sw button{border:0;background:none;color:var(--mut);padding:7px 16px;border-radius:99px;font:700 13px Manrope,Anuphan,sans-serif;cursor:pointer}
+.sw button.on{background:var(--ac);color:#04130d}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:700}
+details.card summary{cursor:pointer;font-weight:600;color:var(--mut);list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card[open] summary{margin-bottom:6px;color:var(--tx)}
+.hero{background:var(--hero);color:#eafff6;border-radius:28px;padding:22px 22px 20px;position:relative;overflow:hidden;box-shadow:var(--sh);margin-bottom:14px;border:1px solid #ffffff10}
+.hero:before{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;background:radial-gradient(#34d39948,transparent 66%)}
+.hero:after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#d9b86c88,transparent)}
+.hero small{opacity:.75;font-size:13px;position:relative}
+.hero b{display:block;font-size:46px;line-height:1.1;margin:4px 0 16px;letter-spacing:-1.5px;position:relative}
+.pills{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.pill{background:#00000055;border:1px solid #ffffff14;border-radius:99px;padding:7px 14px;font-size:13px}
+.pill i{font-style:normal;font-weight:700;margin-left:6px;font-family:Manrope,sans-serif}
+.hero .pos{color:#6ee7b7}.hero .neg{color:#fca5a5}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.k{color:var(--mut);font-size:13px}.gold{color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--s1);border:1px solid var(--bd);border-radius:20px;padding:15px 16px}
+.kpi small{color:var(--mut);font-size:12.5px}
+.kpi b{display:block;font-size:23px;margin-top:3px;letter-spacing:-.5px}
+.kpi em{font-style:normal;font-size:12px;color:var(--mut)}
+.cols{display:grid;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}.row .n{flex:none}
+.btn{border:0;border-radius:15px;padding:13px 20px;background:var(--ac);color:#04130d;font:700 15px Anuphan,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}
+.btn.g{background:var(--s2);color:var(--tx);border:1px solid var(--bd)}
+.btn.d{background:#ef4444;color:#fff}
+.btn.sm{padding:9px 14px;font-size:13.5px;border-radius:12px}
+.ib{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--s2);border:1px solid var(--bd);color:var(--tx);cursor:pointer;flex:none}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font:inherit}
+input[type=checkbox],input[type=radio]{width:auto}
+input[type=datetime-local]{min-width:0;padding-left:10px;padding-right:8px}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:0;border-color:transparent}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:13px 0 6px;font-weight:500}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;color:var(--tx)}
 .chip{display:inline-flex;flex:none;margin:0}
 .chip input{display:none}
-.chip span{padding:6px 12px;border:1px solid var(--bd);border-radius:99px;cursor:pointer;color:var(--tx);font-size:14px}
-.chip input:checked+span{background:var(--ac);border-color:var(--ac);color:#fff}
-.chk{display:flex;gap:8px;align-items:center;color:var(--tx)}
-.chk input{width:auto}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
-nav a{flex:1;text-align:center;padding:10px 0;font-size:12px;color:var(--mut);text-decoration:none}
-nav a.on{color:var(--ac);font-weight:700}
-.tr{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer}
-.tr:last-child{border:0}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.cal div{min-height:52px;border-radius:6px;padding:3px;font-size:11px;background:var(--bg)}
-dialog{border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx);width:min(92vw,480px);padding:16px}
-#t{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:8px;z-index:99}
+.chip span{padding:8px 14px;border:1px solid var(--bd);border-radius:99px;cursor:pointer;font-size:14px;background:var(--s2);transition:.15s}
+.chip input:checked+span{background:var(--acd);border-color:var(--ac);color:var(--ac2);font-weight:600}
+.seg{display:flex;background:var(--s2);border:1px solid var(--bd);border-radius:16px;padding:4px;gap:4px}
+.seg label{flex:1;margin:0}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:11px;border-radius:12px;cursor:pointer;font-weight:700;color:var(--mut)}
+.seg input:checked+span{background:var(--ac);color:#04130d}
+.seg.bs label:last-child input:checked+span{background:#ef4444;color:#fff}
+.stars{display:inline-flex;flex-direction:row-reverse;gap:2px}
+.stars input{display:none}
+.stars label{font-size:30px;line-height:1;color:var(--bd2);cursor:pointer;transition:color .12s}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.calc{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--s2);border:1px dashed var(--bd2)}
+.calc span{flex:1;font-size:13px}
+.tr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--bd);cursor:pointer}
+.tr:last-child{border:0}.tr .l{display:flex;gap:12px;align-items:center;min-width:0}
+.tr .r{text-align:right;flex:none}
+.sd{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.sd.b{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}.sd.s{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.tgrid{display:grid;gap:0 24px}
+.bar{display:grid;grid-template-columns:minmax(96px,1.1fr) 2fr auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{height:8px;background:var(--s2);border-radius:99px;overflow:hidden}
+.bar u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.bar u.n{background:linear-gradient(90deg,#dc2626,var(--neg))}
+.bar b{font:700 13px Manrope,sans-serif}
+.ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--s2) 0);display:grid;place-items:center;position:relative;flex:none}
+.ring:after{content:"";position:absolute;inset:9px;background:var(--s1);border-radius:50%}
+.ring b{position:relative;z-index:1;font:800 28px Manrope,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--mut);font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+tr.rw{cursor:pointer}tr.rw:hover{background:var(--s2)}
+.scx{overflow:auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .d{min-height:62px;border-radius:12px;padding:6px 7px;background:var(--s2);font-size:12px}
+.cal .d.t{outline:2px solid var(--ac)}
+.cal .d b{display:block;font:700 12px Manrope,sans-serif;margin-top:3px}
+.cal .h{color:var(--mut);text-align:center;font-size:12px;padding:4px 0}
+.hm{display:grid;grid-template-columns:26px repeat(24,1fr);gap:2px;font-size:9px}
+.hm div{height:14px;border-radius:3px;background:var(--s2)}
+.tile{background:var(--s2);border-radius:16px;padding:12px 14px}
+.tile small{color:var(--mut);font-size:12px;display:block}
+.tile b{font:700 21px Manrope,sans-serif}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.note{padding:14px 16px;border-radius:16px;font-weight:600;background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.note.bad{background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg)}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;background:color-mix(in srgb,var(--s1) 92%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--bd);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);text-decoration:none;background:none;border:0;font:500 11px Anuphan,sans-serif;cursor:pointer;padding:4px 0}
+.bnav .on{color:var(--ac2)}
+.bnav .fab{width:58px;height:58px;border-radius:20px;background:var(--ac);color:#04130d;display:grid;place-items:center;margin:-28px auto 0;box-shadow:0 12px 26px -8px var(--ac);padding:0}
+dialog{border:1px solid var(--bd);border-radius:26px;background:var(--s1);color:var(--tx);width:min(94vw,520px);padding:20px;max-height:90vh}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+#t{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:14px;z-index:99;font-weight:600;box-shadow:var(--sh);max-width:90vw}
+.auth{flex:1;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(900px 520px at 50% -10%,#10b9812e,transparent),var(--bg)}
+.auth .card{width:min(430px,100%);padding:26px;border-radius:28px}
+@media(min-width:960px){
+.side{transform:none;box-shadow:none}.scrim{display:none}.content{margin-left:286px}.bnav,.top .menu{display:none}
+main{padding:28px 32px 60px}.top{padding:16px 32px}
+.kpis{grid-template-columns:repeat(4,1fr)}.cols{grid-template-columns:1fr 1fr}.tiles{grid-template-columns:repeat(3,1fr)}.hero b{font-size:56px}
+}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app" class="shell"></div>
 <dialog id="dlg"></dialog>
 <script>
-// ===== ตั้งค่า: ใส่ค่าจาก Supabase > Project Settings > API =====
+// ===== ตั้งค่า: ค่าจาก Supabase > Project Settings > API =====
 const SUPABASE_URL = 'https://vumojypqgdzbxrnsmzfo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_7pXm5vQJptsmyY4aGopm0g_UcPwRoOc';
-// ================================================================
+// ==============================================================
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
+let LANG = 'th'; try { LANG = localStorage.getItem('lang') || 'th'; } catch {}
+const EN = {
+'สมุดเทรด':'Trade Journal','มั่นใจ':'Confident','ใจเย็น':'Calm','กลัวพลาด':'Fear of missing out','โลภ':'Greedy','ล้างแค้น':'Revenge','เบื่อ':'Bored','เครียด':'Stressed',
+'ภาพรวม':'Overview','＋ไม้ใหม่':'＋New trade','รายการ':'Trades','ปฏิทิน':'Calendar','สถิติ':'Stats','ตั้งค่า':'Settings','ยังไม่มีข้อมูล':'No data yet',
+'จดเหตุผลก่อนกดเข้า':'Write your reason before you enter','อีเมล':'Email','รหัสผ่าน (6 ตัวขึ้นไป)':'Password (6+ characters)','เข้าสู่ระบบ':'Sign in','สมัครใหม่':'Sign up',
+'เปิดอยู่':'Open','ต้องมีไม้ที่ปิดแล้วอย่างน้อย 2 ไม้':'Needs at least 2 closed trades','แดชบอร์ด':'Dashboard','กำไรสุทธิ':'Net profit','สัปดาห์นี้':'This week',
+'Profit factor · เฉลี่ย R':'Profit factor · Avg R','ต่อเนื่องตอนนี้':'Current streak','ชนะ':'Win','แพ้':'Loss','เส้นทุน':'Equity curve',
+'อารมณ์ที่ทำเงินและเสียเงิน':'Emotions: profit and loss','Setup ไหนทำเงิน':'Profit by setup','ไม้ล่าสุด':'Latest trades','ยังไม่มีไม้ กด ＋ไม้ใหม่':'No trades yet. Tap ＋New trade',
+'เปิดไม้ใหม่':'New trade','จดตอนนี้ ก่อนกดเข้า เพราะอีกสัปดาห์คุณจะจำไม่ได้':"Write it now, before you enter. In a week you won't remember",
+'สัญลักษณ์':'Symbol','ฝั่ง':'Side','เวลาเข้า':'Entry time','ราคาเข้า':'Entry price','ขนาด (lot)':'Size (lot)','ใช้ขนาดนี้':'Use this size','Setup / กลยุทธ์':'Setup / strategy',
+'ทำไมถึงเข้าไม้นี้?':'Why this trade?','ตอนกดเข้ารู้สึกยังไง (เลือกได้หลายอัน)':'How did you feel? (pick any)','มั่นใจแค่ไหน (1 = เดา, 5 = ชัดมาก)':'Confidence (1 = guess, 5 = very clear)',
+'เช็คกฎก่อนเข้า':'Rules check before entry','ไม้ที่ปิดไปแล้ว? กรอกผลที่นี่ได้เลย':'Already closed? Enter the result here','ราคาออก':'Exit price','เวลาปิด':'Close time',
+'รูปกราฟตอนเข้า (ไม่บังคับ)':'Chart screenshot (optional)','บันทึกไม้นี้':'Save trade','ทั้งหมด':'All','รายการเทรด':'Trade list','ไม่มีรายการ':'No trades',
+'อา':'Su','จ':'Mo','อ':'Tu','พ':'We','พฤ':'Th','ศ':'Fr','ส':'Sa','สถิติเชิงลึก':'Deep stats','ยังไม่มีไม้ที่ปิด':'No closed trades yet',
+'เอเชีย':'Asia','ลอนดอน':'London','ลอนดอน+นิวยอร์ก':'London + New York','นิวยอร์ก':'New York','-1 ถึง 0R':'-1 to 0R','0 ถึง 1R':'0 to 1R','1 ถึง 2R':'1 to 2R',
+'Drawdown สูงสุด':'Max drawdown','เฉลี่ยต่อไม้':'Avg per trade','Buy กับ Sell':'Buy vs Sell','ช่วงตลาด (เวลาในเครื่องคุณ)':'Market session (your device time)',
+'วันในสัปดาห์':'Day of week','สินทรัพย์':'Symbol','ทำตามแผน กับไม่ทำ':'Followed plan vs not','ทำตามแผน':'Followed plan','ไม่ทำตามแผน':'Did not follow plan',
+'เช็คลิสต์ครบ กับไม่ครบ':'Checklist complete vs not','ครบ':'Complete','ไม่ครบ':'Incomplete','ความมั่นใจ กับผลลัพธ์':'Confidence vs result','การกระจายของ R (จำนวนไม้)':'R distribution (trades)',
+'ช่วงเวลาที่ทำเงิน (วัน × ชั่วโมง)':'Profitable times (day × hour)','เขียวคือได้ แดงคือเสีย ยิ่งเข้มยิ่งมาก':'Green = profit, red = loss, darker = larger',
+'Risk Lab: Monte Carlo และจำลองสอบ Prop →':'Risk Lab: Monte Carlo & prop firm sim →','นำเข้าจาก MT5':'Import from MT5',
+'จำลองจากตัวเลขชุดนี้ แก้ได้ทุกช่อง (เป็นการสุ่ม ไม่ใช่คำทำนาย)':'Simulated from these numbers. Edit any field. Random sampling, not a prediction.',
+'อัตราชนะ (%)':'Win rate (%)','กำไรเฉลี่ยไม้ชนะ (R)':'Avg win (R)','ขาดทุนเฉลี่ยไม้แพ้ (R)':'Avg loss (R)','เสี่ยงต่อไม้ (%)':'Risk per trade (%)',
+'จำนวนไม้ที่จะเทรด':'Number of trades','ถือว่าพังเมื่อพอร์ตลด (%)':'Ruin when account drops (%)','เป้ากำไร (%)':'Profit target (%)',
+'ขาดทุนต่อวันสูงสุด (%)':'Max daily loss (%)','ขาดทุนรวมสูงสุด (%)':'Max total loss (%)','ไม้ต่อวัน':'Trades per day','จำนวนวันที่มี':'Days available',
+'ใช้ค่าจากสถิติของฉัน':'Use my stats','คำนวณ':'Calculate','กฎการเทรดของฉัน (ขึ้นเป็นเช็คลิสต์ตอนเปิดไม้)':'My trading rules (shown as a checklist when opening a trade)',
+'ลบ':'Delete','เช่น รอแท่งปิดยืนยันก่อน':'e.g. Wait for the candle to close','เพิ่ม':'Add',
+'Playbook (กฎแยกตาม setup ขึ้นในเช็คลิสต์ตอนเลือก setup นั้น)':'Playbook (per-setup rules, shown in the checklist when you pick that setup)',
+'ชื่อ setup เช่น Breakout':'Setup name, e.g. Breakout','กฎของ setup นี้ บรรทัดละข้อ':'Rules for this setup, one per line','บันทึก setup (ชื่อซ้ำ = แก้ไข)':'Save setup (same name = edit)',
+'บัญชีและความเสี่ยง':'Account & risk','สกุลเงิน':'Currency','ทุนในพอร์ต':'Account capital','ขนาดสัญญาต่อ 1 lot':'Contract size per 1 lot','บันทึก':'Save',
+'ใน MT5: แท็บ History → คลิกขวา → Report → เลือกรายงาน Positions แล้วบันทึกเป็น CSV (หรือเปิดใน Excel แล้ว Save as CSV) ไม้ที่ซ้ำกับที่มีอยู่จะข้ามให้':'In MT5: History tab → right-click → Report → choose the Positions report and save as CSV (or open in Excel and Save as CSV). Duplicates are skipped.',
+'ข้อมูล':'Data','สำรองข้อมูล (JSON)':'Backup data (JSON)','ออกจากระบบ':'Sign out','บันทึกหลังปิด':'Post-close notes','ค่าคาดหวังต่อไม้':'Expectancy per trade',
+'Monte Carlo 1,000 แบบ':'Monte Carlo (1,000 runs)','พอร์ตสุดท้าย แย่ (5%)':'Final account: bad (5%)','พอร์ตสุดท้าย กลาง':'Final account: median','พอร์ตสุดท้าย ดี (95%)':'Final account: good (95%)',
+'จำลองสอบ Prop Firm':'Prop firm challenge sim','ผ่าน':'Passed','ทะลุเพดานขาดทุน':'Breached loss limit','หมดเวลาก่อนถึงเป้า':'Timed out before target',
+'ตรวจอีเมลเพื่อยืนยันบัญชี':'Check your email to confirm your account','ใส่เหตุผลที่เข้าไม้ก่อน (หรือกรอกผลถ้าปิดไปแล้ว)':'Enter your reason first (or fill in the result if already closed)',
+'บันทึกแล้ว':'Saved','ต้องมีไม้ที่ปิดและมี SL อย่างน้อย 5 ไม้':'Needs at least 5 closed trades with an SL',
+'ไม่พบคอลัมน์ที่ต้องใช้ (Time, Symbol, Type, Price, Profit)':'Required columns not found (Time, Symbol, Type, Price, Profit)'
+};
+const RX = [
+[/^อัตราชนะ \((\d+) ไม้\)$/, 'Win rate ($1 trades)'], [/^ชนะ (\d+) ไม้ติด$/, 'Win streak $1'], [/^แพ้ (\d+) ไม้ติด$/, 'Loss streak $1'],
+[/^มั่นใจ (\d)$/, 'Confidence $1'], [/^กฎของ (.+)$/, 'Rules for $1'], [/^เช็คกฎ (\d+)\/(\d+) · มั่นใจ (\d)\/5$/, 'Rules $1/$2 · Confidence $3/5'],
+[/^กำไร\/ขาดทุน \((.+)\)$/, 'Profit/Loss ($1)'], [/^เข้า (.+) · SL (.+) · TP (.+) · (.+) lot$/, 'Entry $1 · SL $2 · TP $3 · $4 lot'],
+[/^เสี่ยง (\S+) → (.+) lot$/, 'Risk $1 → $2 lot'], [/^ประมาณ (.+)% ของพอร์ตต่อไม้$/, 'About $1% of account per trade'],
+[/^โอกาสแพ้ติดกันภายใน (\d+) ไม้$/, 'Chance of a losing streak within $1 trades'], [/^อย่างน้อย (\d) ไม้ติด$/, 'At least $1 in a row'],
+[/^โอกาสพัง \(ลด (.+)%\)$/, 'Chance of ruin ($1% drawdown)'], [/^นำเข้า (\d+) ไม้ \(ข้ามที่ซ้ำ (\d+)\)$/, 'Imported $1 trades ($2 duplicates skipped)']
+];
+const tr = s => {
+  if (LANG !== 'en') return s;
+  const t = s.trim(); if (!t) return s;
+  if (EN[t]) return s.replace(t, () => EN[t]);
+  if (t.includes(' · ')) { const p = t.split(' · '); if (p.every(x => EN[x])) return s.replace(t, () => p.map(x => EN[x]).join(' · ')); }
+  for (const [re, r] of RX) if (re.test(t)) { const v = t.replace(re, r); return s.replace(t, () => v); }
+  return s;
+};
+function translate(n) {
+  if (LANG !== 'en') return;
+  if (n.nodeType === 3) { n.nodeValue = tr(n.nodeValue); return; }
+  if (n.nodeType !== 1) return;
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let x;
+  while ((x = w.nextNode())) x.nodeValue = tr(x.nodeValue);
+  [n, ...n.querySelectorAll('[placeholder]')].forEach(e => { if (e.placeholder) e.placeholder = tr(e.placeholder); });
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(translate))).observe(document.body, {childList:true, subtree:true});
+
+Object.assign(EN, {
+'บันทึกไม้':'Log trade','ปฏิทินกำไร':'Profit calendar','วิเคราะห์':'Analysis','Playbook และวินัย':'Playbook & discipline','ระบบ':'System',
+'ภาพรวมผลงานของคุณ':'Your performance overview','เดือนนี้':'This month','7 วันล่าสุด':'Last 7 days','30 วันล่าสุด':'Last 30 days','วันนี้':'Today','เมื่อวาน':'Yesterday','รวม':'Total',
+'อัตราชนะ':'Win rate','คะแนนวินัย':'Discipline score','ดูทั้งหมด':'View all','เทรด':'Trades','เพิ่มเติม':'More','ข้อมูลไม้':'Trade details','เหตุผลและความรู้สึก':'Reason & feelings',
+'เลือกไฟล์ หรือกด Ctrl+V วางภาพหน้าจอ':'Choose a file, or press Ctrl+V to paste a screenshot','การ์ด':'Cards','ตาราง':'Table','วันที่':'Date','เข้า':'Entry','ออก':'Exit','กำไร':'P&L',
+'ค้นหา (สัญลักษณ์ setup เหตุผล)':'Search (symbol, setup, reason)','รวมทั้งเดือน':'Month total','วันเขียว / แดง':'Green / red days','เฉลี่ยต่อวันที่เทรด':'Avg per trading day',
+'วันที่ดีที่สุด':'Best day','วันที่แย่ที่สุด':'Worst day','เวลาถือเฉลี่ย':'Avg hold time','ระบบเทรดของคุณ':'Your trading system','% ของพอร์ตต่อไม้':'% of account per trade',
+'ระบบนี้มีความได้เปรียบชัดเจน ถ้าทำตามแผนต่อเนื่อง':'This system has a clear edge if you follow the plan consistently','ค่าคาดหวังติดลบ ระบบนี้ขาดทุนในระยะยาวแม้ทำตามแผน':'Negative expectancy: this system loses long-term even if you follow the plan',
+'ทดสอบแพ้ติดกัน':'Losing streak test','แพ้ติดกัน':'Losing streak','โอกาสเจอ':'Chance','ทุนเหลือ':'Capital left','ลดลง':'Drawdown',
+'เตรียมใจไว้ว่าการแพ้ติดกันที่มีโอกาสเกิน 50% จะเกิดขึ้นจริง':'Expect any losing streak with over 50% chance to actually happen','จำลองอนาคต 1,000 แบบ (Monte Carlo)':'1,000 simulated futures (Monte Carlo)',
+'โอกาสจบด้วยกำไร':'Chance of ending in profit','ทุนปลายทาง (กลางๆ)':'Final capital (median)','กรณีแย่ 5%':'Bad case (5%)','กรณีดี 5%':'Good case (5%)','Drawdown ที่น่าจะเจอ':'Typical drawdown',
+'ตกเพราะขาดทุนต่อวัน':'Failed: daily loss','ตกเพราะขาดทุนรวม':'Failed: total loss','ธีม':'Theme','อัตโนมัติ':'Auto','สว่าง':'Light','มืด':'Dark','FOMO':'FOMO',
+'ระบบเทรดของคุณ':'Your trading system','ค่าคาดหวังต่อไม้':'Expectancy per trade','Reward : Risk':'Reward : Risk','แพ้ติดกัน':'Losing streak'
+});
+RX.push([/^(\d+) ไม้$/, '$1 trades'], [/^(\d+) ไม้ · (\d+)% ·$/, '$1 trades · $2% ·'], [/^โอกาสพอร์ตลด (.+)%$/, 'Chance account drops $1%']);
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMO = ['มั่นใจ','ใจเย็น','กลัวพลาด','FOMO','โลภ','ล้างแค้น','เบื่อ','เครียด'];
-const NAV = [['dash','ภาพรวม'],['log','＋ไม้ใหม่'],['hist','รายการ'],['cal','ปฏิทิน'],['stats','สถิติ'],['set','ตั้งค่า']];
-const S = {user:null, trades:[], rules:[], play:[], cfg:{currency:'$',capital:1000,risk_pct:1,contract:100}, view:'dash', cal:new Date(), filter:'all'};
+const IC = {
+  dash:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  plus:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  book:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4z"/><path d="M5 17a3 3 0 013-3h11"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+  gear:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  logo:'<path d="M6 3v3M6 18v3M12 2v4M12 16v6M18 5v3M18 15v4"/><rect x="4" y="6" width="4" height="12" rx="1.2"/><rect x="10" y="6" width="4" height="10" rx="1.2"/><rect x="16" y="8" width="4" height="7" rx="1.2"/>'
+};
+const ic = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const NAV = [
+  ['ภาพรวม', [['dash','แดชบอร์ด','dash'], ['log','บันทึกไม้','plus'], ['hist','รายการเทรด','list'], ['cal','ปฏิทินกำไร','cal']]],
+  ['วิเคราะห์', [['stats','สถิติเชิงลึก','chart'], ['play','Playbook และวินัย','book'], ['risk','Risk Lab','shield']]],
+  ['ระบบ', [['set','ตั้งค่า','gear']]]
+];
+const TITLE = Object.fromEntries(NAV.flatMap(g => g[1].map(i => [i[0], i[1]])));
+const S = {user:null, trades:[], rules:[], play:[], cfg:{currency:'$', capital:1000, risk_pct:1, contract:100}, view:'dash', cal:new Date(), filter:'all', q:'', mode:'cards', period:'all'};
+let THEME = 'auto'; try { THEME = localStorage.getItem('theme') || 'auto'; } catch {}
+const applyTheme = () => THEME === 'auto' ? document.documentElement.removeAttribute('data-theme') : (document.documentElement.dataset.theme = THEME);
+applyTheme();
 
 const cur = () => S.cfg.currency || '$';
-const money = n => (n < 0 ? '-' : '+') + cur() + Math.abs(n).toFixed(2);
+const money = n => (n < 0 ? '-' : '+') + cur() + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const cash = n => cur() + Math.round(n).toLocaleString('en-US');
 const cls = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
 const sum = l => l.reduce((a, t) => a + t.pnl, 0);
 const closed = () => S.trades.filter(t => t.pnl != null);
-const fdate = i => new Date(i).toLocaleString('th-TH', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const fdate = i => new Date(i).toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
 const toLocal = i => { const d = new Date(i); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const localNow = () => toLocal(Date.now());
-const toast = m => { const e = document.createElement('div'); e.id = 't'; e.textContent = m; document.body.append(e); setTimeout(() => e.remove(), 3000); };
+const toast = m => { const e = document.createElement('div'); e.id = 't'; e.textContent = m; document.body.append(e); setTimeout(() => e.remove(), 3200); };
 const rOf = t => {
   if (t.exit_price == null || !t.sl || !t.entry) return null;
   const risk = Math.abs(t.entry - t.sl);
@@ -77,126 +284,163 @@ const rOf = t => {
 const grp = (l, f) => { const m = {}; l.forEach(t => [].concat(f(t)).forEach(k => { if (k) m[k] = (m[k] || 0) + t.pnl; })); return m; };
 const bars = m => {
   const e = Object.entries(m).sort((a, b) => b[1] - a[1]);
-  return e.length ? e.map(([k, v]) => `<div class=tr style="cursor:default"><span>${esc(k)}</span><b class="${cls(v)}">${money(v)}</b></div>`).join('') : '<p class=k>ยังไม่มีข้อมูล</p>';
+  if (!e.length) return '<p class=k>ยังไม่มีข้อมูล</p>';
+  const mx = Math.max(...e.map(x => Math.abs(x[1]))) || 1;
+  return e.map(([k, v]) => `<div class=bar><span>${esc(k)}</span><i><u class="${v < 0 ? 'n' : ''}" style="width:${Math.max(4, Math.abs(v) / mx * 100)}%"></u></i><b class="${cls(v)}">${money(v)}</b></div>`).join('');
+};
+const cbars = m => {
+  const e = Object.entries(m), mx = Math.max(1, ...e.map(x => x[1]));
+  return e.length ? e.map(([k, v]) => `<div class=bar><span>${k}</span><i><u style="width:${Math.max(4, v / mx * 100)}%"></u></i><b>${v}</b></div>`).join('') : '<p class=k>ยังไม่มีข้อมูล</p>';
 };
 function stats(l) {
-  const w = l.filter(t => t.pnl > 0), x = l.filter(t => t.pnl < 0), gw = sum(w), gl = Math.abs(sum(x));
-  const rs = l.map(rOf).filter(v => v != null);
-  return {n:l.length, pnl:sum(l), wr:l.length ? w.length / l.length * 100 : 0, pf:gl ? gw / gl : (gw ? 99 : 0), avgR:rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0};
+  const w = l.filter(t => t.pnl > 0), x = l.filter(t => t.pnl < 0), gw = sum(w), gl = Math.abs(sum(x)), rs = l.map(rOf).filter(v => v != null);
+  return {n:l.length, w:w.length, l:x.length, pnl:sum(l), wr:l.length ? w.length / l.length * 100 : 0, pf:gl ? gw / gl : (gw ? 99 : 0), avgR:rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0};
 }
+const inP = l => {
+  if (S.period === 'all') return l;
+  const n = new Date(), from = S.period === 'month' ? new Date(n.getFullYear(), n.getMonth(), 1) : new Date(Date.now() - (S.period === 'w7' ? 7 : 30) * 864e5);
+  return l.filter(t => new Date(t.closed_at) >= from);
+};
+function disc(l) {
+  const r = l.filter(t => t.followed_plan != null);
+  if (!r.length) return null;
+  const sc = r.reduce((a, t) => a + (t.followed_plan ? .7 : 0) + .3 * (t.rules_total ? t.rules_ok / t.rules_total : (t.followed_plan ? 1 : 0)), 0) / r.length;
+  return {score:Math.round(sc * 100), n:r.length, plan:r.filter(t => t.followed_plan).length};
+}
+const dur = t => { const m = Math.round((new Date(t.closed_at) - new Date(t.opened_at)) / 6e4); return m < 60 ? m + 'm' : m < 1440 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : Math.floor(m / 1440) + 'd ' + Math.floor(m % 1440 / 60) + 'h'; };
+let gid = 0;
+function area(vals, color, h = 130) {
+  if (vals.length < 2) return '<p class=k>ต้องมีไม้ที่ปิดแล้วอย่างน้อย 2 ไม้</p>';
+  const mn = Math.min(0, ...vals), mx = Math.max(0, ...vals), rg = mx - mn || 1, W = 320, id = 'g' + (++gid);
+  const X = i => i / (vals.length - 1) * W, Y = v => 6 + (mx - v) / rg * (h - 12);
+  const pts = vals.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.38"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" style="stroke:var(--bd2)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><polygon points="0,${Y(0).toFixed(1)} ${pts} ${W},${Y(0).toFixed(1)}" fill="url(#${id})"/><polyline points="${pts}" fill="none" style="stroke:${color}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const kpi = (l, v, c = '', sub = '') => `<div class=kpi><small>${l}</small><b class="${c}">${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
 
 // ---------- views ----------
-const authView = () => `<main><h1>สมุดเทรด</h1><p class=k>จดเหตุผลก่อนกดเข้า</p>
-<form class=card data-form=auth><label>อีเมล</label><input name=email type=email required autocomplete=email>
-<label>รหัสผ่าน (6 ตัวขึ้นไป)</label><input name=pw type=password minlength=6 required autocomplete=current-password>
-<div class=row style="margin-top:14px"><button value=in>เข้าสู่ระบบ</button><button class=g value=up>สมัครใหม่</button></div></form></main>`;
+const authView = () => `<div class=auth><div class=card><div class=brand style="padding:0 0 18px"><div class=logo>${ic('logo', 26)}</div><div><b style="font-size:20px">สมุดเทรด</b><div class=k>จดเหตุผลก่อนกดเข้า</div></div></div>
+<form data-form=auth><label class=f>อีเมล</label><input name=email type=email required autocomplete=email>
+<label class=f>รหัสผ่าน (6 ตัวขึ้นไป)</label><input name=pw type=password minlength=6 required autocomplete=current-password>
+<div class=row style="margin-top:18px"><button class=btn value=in>เข้าสู่ระบบ</button><button class="btn g" value=up>สมัครใหม่</button></div></form>
+<div style="margin-top:16px;text-align:center">${langSw()}</div></div></div>`;
+const langSw = () => `<div class=sw><button data-act=lang data-v=th class="${LANG === 'th' ? 'on' : ''}">TH</button><button data-act=lang data-v=en class="${LANG === 'en' ? 'on' : ''}">EN</button></div>`;
 
 const tradeRow = t => {
   const r = rOf(t);
-  return `<div class=tr data-act=open data-id="${t.id}"><div><b>${esc(t.symbol)}</b> <span class=k>${t.side === 'buy' ? 'Buy' : 'Sell'} · ${fdate(t.opened_at)}</span><div class=k>${esc(t.setup || '-')}</div></div>
-<div style="text-align:right">${t.pnl == null ? '<span class=k>เปิดอยู่</span>' : `<b class="${cls(t.pnl)}">${money(t.pnl)}</b>`}${r != null ? `<div class=k>${r.toFixed(2)}R</div>` : ''}</div></div>`;
+  return `<div class=tr data-act=open data-id="${t.id}"><div class=l><div class="sd ${t.side === 'buy' ? 'b' : 's'}">${t.side === 'buy' ? 'B' : 'S'}</div><div style="min-width:0"><b>${esc(t.symbol)}</b><div class=k>${fdate(t.opened_at)}${t.setup ? ' · ' + esc(t.setup) : ''}</div></div></div>
+<div class=r>${t.pnl == null ? '<span class=k>เปิดอยู่</span>' : `<b class="num ${cls(t.pnl)}">${money(t.pnl)}</b>`}${r != null ? `<div class="k num">${r.toFixed(2)}R</div>` : ''}</div></div>`;
 };
 
 function dash() {
-  const c = closed().sort((a, b) => new Date(a.closed_at) - new Date(b.closed_at)), s = stats(c);
-  let acc = 0; const pts = c.map(t => acc += t.pnl);
-  const ws = new Date(); ws.setHours(0, 0, 0, 0); ws.setDate(ws.getDate() - (ws.getDay() + 6) % 7);
-  const wk = c.filter(t => new Date(t.closed_at) >= ws);
+  const all = closed().sort((a, b) => new Date(a.closed_at) - new Date(b.closed_at)), c = inP(all), s = stats(c);
+  const n = new Date(), D = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }, td = D(n), y = new Date(td); y.setDate(y.getDate() - 1);
+  const wk = new Date(td); wk.setDate(wk.getDate() - (wk.getDay() + 6) % 7);
+  const mo = new Date(n.getFullYear(), n.getMonth(), 1);
+  const from = a => all.filter(t => new Date(t.closed_at) >= a), within = (a, b) => all.filter(t => { const d = new Date(t.closed_at); return d >= a && d < b; });
+  const pv = l => l.length ? `<i class="${cls(sum(l))}">${money(sum(l))}</i>` : '<i>—</i>';
+  const tdl = from(td);
+  let acc = 0; const eq = c.map(t => acc += t.pnl);
   let streak = 0, kind = 0;
-  for (let i = c.length - 1; i >= 0; i--) {
-    const k = c[i].pnl > 0 ? 1 : c[i].pnl < 0 ? -1 : 0;
-    if (!k || (kind && k !== kind)) break;
-    kind = k; streak++;
-  }
-  let eq = '<p class=k>ต้องมีไม้ที่ปิดแล้วอย่างน้อย 2 ไม้</p>';
-  if (pts.length > 1) {
-    const mn = Math.min(0, ...pts), mx = Math.max(0, ...pts), rg = mx - mn || 1;
-    const p = pts.map((v, i) => `${(i / (pts.length - 1) * 300).toFixed(1)},${(96 - (v - mn) / rg * 92).toFixed(1)}`).join(' ');
-    eq = `<svg viewBox="0 0 300 100" style="width:100%"><polyline points="${p}" fill="none" stroke="var(--ac)" stroke-width="2"/></svg>`;
-  }
-  return `<h1>แดชบอร์ด</h1>
-<div class=grid style="margin-top:10px">
-<div class=card><div class=k>กำไรสุทธิ</div><div class="v ${cls(s.pnl)}">${money(s.pnl)}</div></div>
-<div class=card><div class=k>สัปดาห์นี้</div><div class="v ${cls(sum(wk))}">${money(sum(wk))}</div></div>
-<div class=card><div class=k>อัตราชนะ (${s.n} ไม้)</div><div class=v>${s.wr.toFixed(0)}%</div></div>
-<div class=card><div class=k>Profit factor · เฉลี่ย R</div><div class=v>${s.pf.toFixed(2)} · ${s.avgR.toFixed(2)}</div></div></div>
-<div class=card><div class=k>ต่อเนื่องตอนนี้</div><div class="v ${kind > 0 ? 'pos' : kind < 0 ? 'neg' : ''}">${streak ? (kind > 0 ? 'ชนะ ' : 'แพ้ ') + streak + ' ไม้ติด' : '-'}</div></div>
-<h2>เส้นทุน</h2><div class=card>${eq}</div>
-<h2>อารมณ์ที่ทำเงินและเสียเงิน</h2><div class=card>${bars(grp(c, t => t.emotions || []))}</div>
-<h2>Setup ไหนทำเงิน</h2><div class=card>${bars(grp(c, t => (t.setup || '').trim()))}</div>
-<h2>ไม้ล่าสุด</h2><div class=card>${S.trades.slice(0, 5).map(tradeRow).join('') || '<p class=k>ยังไม่มีไม้ กด ＋ไม้ใหม่</p>'}</div>`;
+  for (let i = all.length - 1; i >= 0; i--) { const k = all[i].pnl > 0 ? 1 : all[i].pnl < 0 ? -1 : 0; if (!k || (kind && k !== kind)) break; kind = k; streak++; }
+  const d = disc(all);
+  const opts = {all:'ทั้งหมด', month:'เดือนนี้', w7:'7 วันล่าสุด', d30:'30 วันล่าสุด'};
+  return `<div class=row style="margin-bottom:14px"><p class=k style="margin:0;flex:2">ภาพรวมผลงานของคุณ</p><select id=period style="flex:1">${Object.entries(opts).map(([k, v]) => `<option value=${k} ${S.period === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+<section class=hero><small>วันนี้</small><b>${tdl.length ? money(sum(tdl)) : '—'}</b><div class=pills><span class=pill>เมื่อวาน ${pv(within(y, td))}</span><span class=pill>สัปดาห์นี้ ${pv(from(wk))}</span><span class=pill>เดือนนี้ ${pv(from(mo))}</span><span class=pill>รวม ${pv(all)}</span></div></section>
+<div class=kpis>${kpi('กำไรสุทธิ', money(s.pnl), cls(s.pnl))}${kpi('อัตราชนะ', s.wr.toFixed(0) + '%', '', s.w + 'W / ' + s.l + 'L')}${kpi('Profit factor', s.pf.toFixed(2))}${kpi('ต่อเนื่องตอนนี้', streak ? (kind > 0 ? 'W' : 'L') + streak : '—', kind > 0 ? 'pos' : kind < 0 ? 'neg' : '')}</div>
+<div class=cols><section class=card><h3>เส้นทุน</h3>${area(eq, 'var(--ac2)')}</section>
+<section class=card><h3>คะแนนวินัย</h3>${d ? `<div class=row style="gap:18px"><div class=ring style="--p:${d.score}"><b>${d.score}</b></div><div><b class=num style="font-size:22px">${d.plan}/${d.n}</b><div class=k>ทำตามแผน</div></div></div>` : '<p class=k>ปิดไม้พร้อมรีวิว (ติ๊กว่าทำตามแผนไหม) แล้วคะแนนจะขึ้นตรงนี้</p>'}</section></div>
+<div class=cols><section class=card><h3>อารมณ์ที่ทำเงินและเสียเงิน</h3>${bars(grp(c, t => t.emotions || []))}</section>
+<section class=card><h3>Setup ไหนทำเงิน</h3>${bars(grp(c, t => (t.setup || '').trim()))}</section></div>
+<section class=card><div class=row style="margin-bottom:6px"><h3 style="margin:0">ไม้ล่าสุด</h3><a class="btn g sm n" href="#hist">ดูทั้งหมด</a></div>${S.trades.slice(0, 5).map(tradeRow).join('') || '<p class=k>ยังไม่มีไม้ กด ＋ไม้ใหม่</p>'}</section>`;
 }
 
 function logView() {
   const setups = [...new Set([...S.play.map(p => p.name), ...S.trades.map(t => t.setup).filter(Boolean)])];
-  return `<h1>เปิดไม้ใหม่</h1><p class=k>จดตอนนี้ ก่อนกดเข้า เพราะอีกสัปดาห์คุณจะจำไม่ได้</p>
-<form class=card data-form=trade>
-<div class=row><div><label>สัญลักษณ์</label><input name=symbol required placeholder="XAUUSD"></div>
-<div><label>ฝั่ง</label><select name=side><option value=buy>Buy</option><option value=sell>Sell</option></select></div></div>
-<label>เวลาเข้า</label><input type=datetime-local name=opened_at value="${localNow()}" required>
-<div class=row><div><label>ราคาเข้า</label><input name=entry type=number step=any inputmode=decimal required></div>
-<div><label>Stop loss</label><input name=sl type=number step=any inputmode=decimal></div></div>
-<div class=row><div><label>Take profit</label><input name=tp type=number step=any inputmode=decimal></div>
-<div><label>ขนาด (lot)</label><input name=size type=number step=any inputmode=decimal></div></div>
-<div class=row style="margin-top:8px"><span id=calcout class=k data-lots=""></span><button type=button class=g data-act=usesize style="flex:none">ใช้ขนาดนี้</button></div>
-<label>Setup / กลยุทธ์</label><input name=setup list=sl autocomplete=off><div id=pbrules></div>
-<datalist id=sl>${setups.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-<label>ทำไมถึงเข้าไม้นี้?</label><textarea name=reason rows=3></textarea>
-<label>ตอนกดเข้ารู้สึกยังไง (เลือกได้หลายอัน)</label>
-<div class=row>${EMO.map(e => `<label class=chip><input type=checkbox name=emo value="${e}"><span>${e}</span></label>`).join('')}</div>
-<label>มั่นใจแค่ไหน (1 = เดา, 5 = ชัดมาก)</label><select name=conf>${[1,2,3,4,5].map(n => `<option ${n === 3 ? 'selected' : ''}>${n}</option>`).join('')}</select>
-${S.rules.length ? `<label>เช็คกฎก่อนเข้า</label>${S.rules.map(r => `<label class=chk><input type=checkbox class=rule> ${esc(r.text)}</label>`).join('')}` : ''}
-<details style="margin-top:12px"><summary class=k>ไม้ที่ปิดไปแล้ว? กรอกผลที่นี่ได้เลย</summary>
-<div class=row><div><label>ราคาออก</label><input name=exit_price type=number step=any inputmode=decimal></div>
-<div><label>กำไร/ขาดทุน (${cur()})</label><input name=pnl type=number step=any inputmode=decimal></div></div>
-<label>เวลาปิด</label><input type=datetime-local name=closed_at value="${localNow()}"></details>
-<label>รูปกราฟตอนเข้า (ไม่บังคับ)</label><input type=file name=chart accept="image/*">
-<button style="width:100%;margin-top:16px">บันทึกไม้นี้</button></form>`;
+  const inp = (n, l, extra = '') => `<div><label class=f>${l}</label><input name=${n} type=number step=any inputmode=decimal ${extra}></div>`;
+  return `<form data-form=trade>
+<section class=card><h3>ข้อมูลไม้</h3>
+<div class="seg bs"><label><input type=radio name=side value=buy checked><span>Buy</span></label><label><input type=radio name=side value=sell><span>Sell</span></label></div>
+<label class=f>สัญลักษณ์</label><input name=symbol required placeholder="XAUUSD" autocapitalize=characters>
+<label class=f>เวลาเข้า</label><input type=datetime-local name=opened_at value="${localNow()}" required>
+<div class=row>${inp('entry', 'ราคาเข้า', 'required')}${inp('sl', 'Stop loss')}</div>
+<div class=row>${inp('tp', 'Take profit')}${inp('size', 'ขนาด (lot)')}</div>
+<div class=calc><span id=calcout class=k data-lots=""></span><button type=button class="btn g sm n" data-act=usesize>ใช้ขนาดนี้</button></div></section>
+<section class=card><h3>เหตุผลและความรู้สึก</h3>
+<label class=f style="margin-top:0">Setup / กลยุทธ์</label><input name=setup list=sl autocomplete=off><datalist id=sl>${setups.map(x => `<option value="${esc(x)}">`).join('')}</datalist><div id=pbrules></div>
+<label class=f>ทำไมถึงเข้าไม้นี้?</label><textarea name=reason rows=3></textarea>
+<label class=f>ตอนกดเข้ารู้สึกยังไง (เลือกได้หลายอัน)</label><div class=row style="gap:8px">${EMO.map(e => `<label class="chip n"><input type=checkbox name=emo value="${e}"><span>${e}</span></label>`).join('')}</div>
+<label class=f>มั่นใจแค่ไหน (1 = เดา, 5 = ชัดมาก)</label><div class=stars>${[5, 4, 3, 2, 1].map(n => `<input type=radio id=c${n} name=conf value=${n} ${n === 3 ? 'checked' : ''}><label for=c${n}>★</label>`).join('')}</div></section>
+${S.rules.length ? `<section class=card><h3>เช็คกฎก่อนเข้า</h3>${S.rules.map(r => `<label class=chk><input type=checkbox class=rule> ${esc(r.text)}</label>`).join('')}</section>` : ''}
+<details class=card><summary>ไม้ที่ปิดไปแล้ว? กรอกผลที่นี่ได้เลย</summary>
+<div class=row>${inp('exit_price', 'ราคาออก')}${inp('pnl', 'กำไร/ขาดทุน (' + cur() + ')')}</div>
+<label class=f>เวลาปิด</label><input type=datetime-local name=closed_at value="${localNow()}"></details>
+<section class=card><h3>รูปกราฟตอนเข้า (ไม่บังคับ)</h3><input type=file name=chart accept="image/*"><p class=k style="margin:8px 0 0">เลือกไฟล์ หรือกด Ctrl+V วางภาพหน้าจอ</p><img id=prev alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px"></section>
+<button class=btn style="width:100%;padding:16px">บันทึกไม้นี้</button></form>`;
 }
 
 const FL = {all:'ทั้งหมด', open:'เปิดอยู่', win:'ชนะ', loss:'แพ้'};
+function histList() {
+  const q = S.q.trim().toLowerCase();
+  const l = S.trades.filter(t => ({all:1, open:t.pnl == null, win:t.pnl > 0, loss:t.pnl < 0})[S.filter] && (!q || [t.symbol, t.setup, t.reason, t.notes].some(x => (x || '').toLowerCase().includes(q))));
+  if (!l.length) return '<p class=k style="padding:10px 2px">ไม่มีรายการ</p>';
+  if (S.mode === 'cards') return l.map(tradeRow).join('');
+  return `<div class=scx><table><thead><tr><th>วันที่</th><th>สินทรัพย์</th><th>ฝั่ง</th><th>Setup</th><th>เข้า</th><th>ออก</th><th>R</th><th>กำไร</th></tr></thead><tbody>${l.map(t => { const r = rOf(t); return `<tr class=rw data-act=open data-id="${t.id}"><td>${fdate(t.opened_at)}</td><td><b>${esc(t.symbol)}</b></td><td>${t.side === 'buy' ? 'Buy' : 'Sell'}</td><td>${esc(t.setup || '-')}</td><td class=num>${t.entry}</td><td class=num>${t.exit_price ?? '-'}</td><td class=num>${r != null ? r.toFixed(2) : ''}</td><td class="num ${cls(t.pnl)}">${t.pnl == null ? '' : money(t.pnl)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
 function histView() {
-  const l = S.trades.filter(t => ({all:1, open:t.pnl == null, win:t.pnl > 0, loss:t.pnl < 0})[S.filter]);
-  return `<h1>รายการเทรด</h1><div class=row style="margin:10px 0">${Object.entries(FL).map(([k, v]) => `<button class="${S.filter === k ? '' : 'g'}" data-act=filter data-v=${k}>${v}</button>`).join('')}</div>
-<div class=card>${l.map(tradeRow).join('') || '<p class=k>ไม่มีรายการ</p>'}</div>`;
+  return `<div class=row style="margin-bottom:12px"><input id=q placeholder="ค้นหา (สัญลักษณ์ setup เหตุผล)" value="${esc(S.q)}" style="flex:3"><div class=sw style="flex:none"><button data-act=mode data-v=cards class="${S.mode === 'cards' ? 'on' : ''}">การ์ด</button><button data-act=mode data-v=table class="${S.mode === 'table' ? 'on' : ''}">ตาราง</button></div></div>
+<div class=row style="margin-bottom:12px;gap:8px">${Object.entries(FL).map(([k, v]) => `<button class="btn sm n ${S.filter === k ? '' : 'g'}" data-act=filter data-v=${k}>${v}</button>`).join('')}</div>
+<section class=card id=list>${histList()}</section>`;
 }
 
 function calView() {
-  const y = S.cal.getFullYear(), m = S.cal.getMonth(), off = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), by = {};
+  const y = S.cal.getFullYear(), m = S.cal.getMonth(), off = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), by = {};
   closed().forEach(t => { const d = new Date(t.closed_at); if (d.getFullYear() === y && d.getMonth() === m) by[d.getDate()] = (by[d.getDate()] || 0) + t.pnl; });
-  const tot = Object.values(by).reduce((a, b) => a + b, 0);
-  const cells = [...Array(off).fill('<div style="background:none"></div>'), ...Array.from({length:n}, (_, i) => {
-    const v = by[i + 1];
-    return `<div style="${v ? `background:color-mix(in srgb,var(${v > 0 ? '--pos' : '--neg'}) 22%,transparent)` : ''}">${i + 1}${v ? `<br><b class="${cls(v)}">${v > 0 ? '+' : ''}${Math.round(v)}</b>` : ''}</div>`;
+  const days = Object.entries(by), tot = sum(days.map(x => ({pnl:x[1]}))), g = days.filter(x => x[1] > 0).length, r = days.filter(x => x[1] < 0).length;
+  const best = days.length ? Math.max(...days.map(x => x[1])) : null, worst = days.length ? Math.min(...days.map(x => x[1])) : null;
+  const mx = Math.max(1, ...days.map(x => Math.abs(x[1]))), now = new Date();
+  const cells = [...Array(off).fill('<div></div>'), ...Array.from({length:n}, (_, i) => {
+    const v = by[i + 1], tdy = now.getFullYear() === y && now.getMonth() === m && now.getDate() === i + 1;
+    return `<div class="d ${tdy ? 't' : ''}" ${v ? `style="background:color-mix(in srgb,var(${v > 0 ? '--pos' : '--neg'}) ${Math.round(14 + Math.abs(v) / mx * 38)}%,var(--s2))"` : ''}>${i + 1}${v ? `<b class="${cls(v)}">${v > 0 ? '+' : ''}${Math.round(v)}</b>` : ''}</div>`;
   })];
-  return `<div class=row><button class=g data-act=prev style="flex:none">‹</button><h1 style="text-align:center">${S.cal.toLocaleDateString('th-TH', {month:'long', year:'numeric'})}</h1><button class=g data-act=next style="flex:none">›</button></div>
-<p class="v ${cls(tot)}" style="text-align:center">${money(tot)}</p>
-<div class="card cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(d => `<span class=k style="text-align:center">${d}</span>`).join('')}${cells.join('')}</div>`;
+  return `<div class=row style="margin-bottom:14px;gap:8px"><button class="ib n" data-act=prev>‹</button><h2 style="margin:0;flex:1;font-size:21px">${S.cal.toLocaleDateString(LANG === 'en' ? 'en-GB' : 'th-TH', {month:'long', year:'numeric'})}</h2><button class="ib n" data-act=next>›</button><button class="btn g sm n" data-act=today>เดือนนี้</button></div>
+<div class=kpis>${kpi('รวมทั้งเดือน', days.length ? money(tot) : '—', cls(tot))}${kpi('วันเขียว / แดง', days.length ? g + ' / ' + r : '—')}${kpi('เฉลี่ยต่อวันที่เทรด', days.length ? money(tot / days.length) : '—', cls(tot))}${kpi('วันที่ดีที่สุด', best != null ? money(best) : '—', cls(best))}${kpi('วันที่แย่ที่สุด', worst != null ? money(worst) : '—', cls(worst))}</div>
+<section class="card cal">${['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'].map(d => `<div class=h>${d}</div>`).join('')}${cells.join('')}</section>`;
 }
 
 function statsView() {
   const c = closed();
-  if (!c.length) return '<h1>สถิติเชิงลึก</h1><p class=k>ยังไม่มีไม้ที่ปิด</p>';
-  let acc = 0, pk = 0, dd = 0;
-  [...c].sort((a, b) => new Date(a.closed_at) - new Date(b.closed_at)).forEach(t => { acc += t.pnl; pk = Math.max(pk, acc); dd = Math.max(dd, pk - acc); });
-  const sess = h => h >= 7 && h < 14 ? 'เอเชีย' : h >= 14 && h < 19 ? 'ลอนดอน' : h >= 19 && h < 23 ? 'ลอนดอน+นิวยอร์ก' : 'นิวยอร์ก';
-  const hr = t => new Date(t.opened_at).getHours();
-  const rb = {};
+  if (!c.length) return '<section class=card><p class=k>ยังไม่มีไม้ที่ปิด</p></section>';
+  let acc = 0, pk = 0, dd = 0; const ddp = [];
+  [...c].sort((a, b) => new Date(a.closed_at) - new Date(b.closed_at)).forEach(t => { acc += t.pnl; pk = Math.max(pk, acc); dd = Math.max(dd, pk - acc); ddp.push(-(pk - acc)); });
+  const s = stats(c), sess = h => h >= 7 && h < 14 ? 'เอเชีย' : h >= 14 && h < 19 ? 'ลอนดอน' : h >= 19 && h < 23 ? 'ลอนดอน+นิวยอร์ก' : 'นิวยอร์ก';
+  const hr = t => new Date(t.opened_at).getHours(), rb = {};
   c.map(rOf).filter(v => v != null).forEach(r => { const k = r < -1 ? '< -1R' : r < 0 ? '-1 ถึง 0R' : r < 1 ? '0 ถึง 1R' : r < 2 ? '1 ถึง 2R' : '≥ 2R'; rb[k] = (rb[k] || 0) + 1; });
-  const sec = (t, m) => `<h2>${t}</h2><div class=card>${bars(m)}</div>`;
-  const s = stats(c);
-  return `<h1>สถิติเชิงลึก</h1>
-<div class=grid style="margin-top:10px"><div class=card><div class=k>Drawdown สูงสุด</div><div class="v neg">-${cur()}${dd.toFixed(2)}</div></div>
-<div class=card><div class=k>เฉลี่ยต่อไม้</div><div class="v ${cls(s.pnl)}">${money(s.pnl / s.n)}</div></div></div>
-${sec('Buy กับ Sell', grp(c, t => t.side === 'buy' ? 'Buy' : 'Sell'))}
-${sec('ช่วงตลาด (เวลาในเครื่องคุณ)', grp(c, t => sess(hr(t))))}
-${sec('วันในสัปดาห์', grp(c, t => ['อา','จ','อ','พ','พฤ','ศ','ส'][new Date(t.opened_at).getDay()]))}
-${sec('สินทรัพย์', grp(c, t => t.symbol))}
-${sec('ทำตามแผน กับไม่ทำ', grp(c, t => t.followed_plan == null ? null : t.followed_plan ? 'ทำตามแผน' : 'ไม่ทำตามแผน'))}
-${sec('เช็คลิสต์ครบ กับไม่ครบ', grp(c, t => t.rules_total ? (t.rules_ok === t.rules_total ? 'ครบ' : 'ไม่ครบ') : null))}
-${sec('ความมั่นใจ กับผลลัพธ์', grp(c, t => t.confidence ? 'มั่นใจ ' + t.confidence : null))}
-<h2>การกระจายของ R (จำนวนไม้)</h2><div class=card>${Object.entries(rb).map(([k, v]) => `<div class=tr style="cursor:default"><span>${k}</span><b>${v}</b></div>`).join('') || '<p class=k>ยังไม่มีข้อมูล</p>'}</div>
-<button class=g style="width:100%;margin-top:4px" data-act=risk>Risk Lab: Monte Carlo และจำลองสอบ Prop →</button>`;
+  const hm = {}; c.forEach(t => { const d = new Date(t.opened_at), k = ((d.getDay() + 6) % 7) * 24 + d.getHours(); hm[k] = (hm[k] || 0) + t.pnl; });
+  const mxa = Math.max(1, ...Object.values(hm).map(Math.abs));
+  const heat = `<div class=hm><span></span>${Array.from({length:24}, (_, h) => `<span class=k style="text-align:center">${h % 6 ? '' : h}</span>`).join('')}${['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'].map((d, r) => `<span class=k>${d}</span>` + Array.from({length:24}, (_, h) => { const v = hm[r * 24 + h]; return `<div ${v ? `style="background:color-mix(in srgb,var(${v > 0 ? '--pos' : '--neg'}) ${Math.round(18 + Math.abs(v) / mxa * 72)}%,var(--s2))"` : ''}></div>`; }).join('')).join('')}</div>`;
+  const held = c.filter(t => t.closed_at && t.opened_at), avgHold = held.length ? dur({opened_at:0, closed_at:held.reduce((a, t) => a + (new Date(t.closed_at) - new Date(t.opened_at)), 0) / held.length}) : '—';
+  const sec = (t, m) => `<section class=card><h3>${t}</h3>${bars(m)}</section>`;
+  return `<div class=kpis>${kpi('กำไรสุทธิ', money(s.pnl), cls(s.pnl))}${kpi('Drawdown สูงสุด', '-' + cur() + dd.toFixed(2), 'neg')}${kpi('เฉลี่ยต่อไม้', money(s.pnl / s.n), cls(s.pnl))}${kpi('เวลาถือเฉลี่ย', avgHold)}</div>
+<div class=cols><section class=card><h3>Drawdown</h3>${area(ddp, 'var(--neg)')}</section>
+<section class=card><h3>ช่วงเวลาที่ทำเงิน (วัน × ชั่วโมง)</h3>${heat}<p class=k style="margin:10px 0 0">เขียวคือได้ แดงคือเสีย ยิ่งเข้มยิ่งมาก</p></section></div>
+<div class=cols>${sec('Buy กับ Sell', grp(c, t => t.side === 'buy' ? 'Buy' : 'Sell'))}${sec('ช่วงตลาด (เวลาในเครื่องคุณ)', grp(c, t => sess(hr(t))))}
+${sec('วันในสัปดาห์', grp(c, t => ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'][new Date(t.opened_at).getDay()]))}${sec('สินทรัพย์', grp(c, t => t.symbol))}
+${sec('ทำตามแผน กับไม่ทำ', grp(c, t => t.followed_plan == null ? null : t.followed_plan ? 'ทำตามแผน' : 'ไม่ทำตามแผน'))}${sec('เช็คลิสต์ครบ กับไม่ครบ', grp(c, t => t.rules_total ? (t.rules_ok === t.rules_total ? 'ครบ' : 'ไม่ครบ') : null))}
+${sec('ความมั่นใจ กับผลลัพธ์', grp(c, t => t.confidence ? 'มั่นใจ ' + t.confidence : null))}<section class=card><h3>การกระจายของ R (จำนวนไม้)</h3>${cbars(rb)}</section></div>
+<a class="btn g" style="width:100%" href="#risk">Risk Lab: Monte Carlo และจำลองสอบ Prop →</a>`;
+}
+
+function playView() {
+  const c = closed(), d = disc(c);
+  const per = name => { const l = c.filter(t => (t.setup || '').trim().toLowerCase() === name.toLowerCase()), s = stats(l); return l.length ? `<div class=k>${l.length} ไม้ · ${s.wr.toFixed(0)}% · <span class="${cls(s.pnl)}">${money(s.pnl)}</span></div>` : ''; };
+  return `<section class=card><h3>คะแนนวินัย</h3>${d ? `<div class=row style="gap:18px"><div class=ring style="--p:${d.score}"><b>${d.score}</b></div><div><b class=num style="font-size:22px">${d.plan}/${d.n}</b><div class=k>ทำตามแผน</div></div></div>` : '<p class=k>ปิดไม้พร้อมรีวิว (ติ๊กว่าทำตามแผนไหม) แล้วคะแนนจะขึ้นตรงนี้</p>'}</section>
+<section class=card><h3>กฎการเทรดของฉัน (ขึ้นเป็นเช็คลิสต์ตอนเปิดไม้)</h3>
+${S.rules.map(r => `<div class=tr style="cursor:default"><span>${esc(r.text)}</span><button class="btn g sm n" data-act=delrule data-id="${r.id}">ลบ</button></div>`).join('')}
+<form data-form=rule class=row style="margin-top:12px"><input name=text required placeholder="เช่น รอแท่งปิดยืนยันก่อน"><button class="btn n">เพิ่ม</button></form></section>
+<section class=card><h3>Playbook (กฎแยกตาม setup ขึ้นในเช็คลิสต์ตอนเลือก setup นั้น)</h3>
+${S.play.map(p => `<div class=tr style="cursor:default;align-items:flex-start"><div><b>${esc(p.name)}</b>${per(p.name)}<div class=k style="margin-top:4px">${esc(p.rules).replace(/\n/g, '<br>')}</div></div><button class="btn g sm n" data-act=delplay data-id="${p.id}">ลบ</button></div>`).join('')}
+<form data-form=play style="margin-top:12px"><input name=name required placeholder="ชื่อ setup เช่น Breakout"><textarea name=rules rows=3 placeholder="กฎของ setup นี้ บรรทัดละข้อ" style="margin-top:8px"></textarea><button class=btn style="width:100%;margin-top:10px">บันทึก setup (ชื่อซ้ำ = แก้ไข)</button></form></section>`;
 }
 
 async function shrink(file) {
@@ -229,56 +473,54 @@ function mt5rows(rows) {
   }).filter(Boolean);
 }
 
+
 function riskView() {
-  const f = (n, l, v) => `<div><label>${l}</label><input name=${n} type=number step=any value="${v}"></div>`;
-  return `<h1>Risk Lab</h1><p class=k>จำลองจากตัวเลขชุดนี้ แก้ได้ทุกช่อง (เป็นการสุ่ม ไม่ใช่คำทำนาย)</p>
-<form class=card data-form=risk>
-<div class=row>${f('wr','อัตราชนะ (%)',50)}${f('w','กำไรเฉลี่ยไม้ชนะ (R)',1.5)}</div>
-<div class=row>${f('l','ขาดทุนเฉลี่ยไม้แพ้ (R)',1)}${f('risk','เสี่ยงต่อไม้ (%)',S.cfg.risk_pct)}</div>
-<div class=row>${f('n','จำนวนไม้ที่จะเทรด',100)}${f('ruin','ถือว่าพังเมื่อพอร์ตลด (%)',30)}</div>
-<h2>Prop Firm</h2>
-<div class=row>${f('tg','เป้ากำไร (%)',8)}${f('dl','ขาดทุนต่อวันสูงสุด (%)',5)}</div>
-<div class=row>${f('ml','ขาดทุนรวมสูงสุด (%)',10)}${f('pd','ไม้ต่อวัน',2)}</div>
-<div class=row>${f('days','จำนวนวันที่มี',30)}</div>
-<div class=row style="margin-top:12px"><button type=button class=g data-act=userstats>ใช้ค่าจากสถิติของฉัน</button><button>คำนวณ</button></div></form><div id=riskout></div>`;
+  const f = (n, l, v) => `<div><label class=f>${l}</label><input name=${n} type=number step=any value="${v}"></div>`;
+  return `<p class=k style="margin:0 0 12px">จำลองจากตัวเลขชุดนี้ แก้ได้ทุกช่อง (เป็นการสุ่ม ไม่ใช่คำทำนาย)</p>
+<form data-form=risk><section class=card><h3>ระบบเทรดของคุณ</h3>
+<div class=row>${f('wr', 'อัตราชนะ (%)', 50)}${f('w', 'กำไรเฉลี่ยไม้ชนะ (R)', 1.5)}</div>
+<div class=row>${f('l', 'ขาดทุนเฉลี่ยไม้แพ้ (R)', 1)}${f('risk', 'เสี่ยงต่อไม้ (%)', S.cfg.risk_pct)}</div>
+<div class=row>${f('cap', 'ทุนในพอร์ต', S.cfg.capital)}${f('n', 'จำนวนไม้ที่จะเทรด', 200)}</div>
+<div class=row>${f('ruin', 'ถือว่าพังเมื่อพอร์ตลด (%)', 30)}</div>
+<h3 style="margin-top:20px">จำลองสอบ Prop Firm</h3>
+<div class=row>${f('tg', 'เป้ากำไร (%)', 8)}${f('dl', 'ขาดทุนต่อวันสูงสุด (%)', 5)}</div>
+<div class=row>${f('ml', 'ขาดทุนรวมสูงสุด (%)', 10)}${f('pd', 'ไม้ต่อวัน', 2)}</div>
+<div class=row>${f('days', 'จำนวนวันที่มี', 30)}</div>
+<div class=row style="margin-top:16px"><button type=button class="btn g" data-act=userstats>ใช้ค่าจากสถิติของฉัน</button><button class=btn>คำนวณ</button></div></section></form><div id=riskout></div>`;
 }
 
 function setView() {
   const c = S.cfg;
-  return `<h1>ตั้งค่า</h1><h2>กฎการเทรดของฉัน (ขึ้นเป็นเช็คลิสต์ตอนเปิดไม้)</h2>
-<div class=card>${S.rules.map(r => `<div class=tr style="cursor:default"><span>${esc(r.text)}</span><button class=g data-act=delrule data-id="${r.id}" style="flex:none">ลบ</button></div>`).join('')}
-<form data-form=rule class=row style="margin-top:10px"><input name=text required placeholder="เช่น รอแท่งปิดยืนยันก่อน"><button style="flex:none">เพิ่ม</button></form></div>
-<h2>Playbook (กฎแยกตาม setup ขึ้นในเช็คลิสต์ตอนเลือก setup นั้น)</h2>
-<div class=card>${S.play.map(p => `<div class=tr style="cursor:default"><div><b>${esc(p.name)}</b><div class=k>${esc(p.rules).replace(/\n/g, '<br>')}</div></div><button class=g data-act=delplay data-id="${p.id}" style="flex:none;align-self:start">ลบ</button></div>`).join('')}
-<form data-form=play style="margin-top:10px"><input name=name required placeholder="ชื่อ setup เช่น Breakout"><textarea name=rules rows=3 placeholder="กฎของ setup นี้ บรรทัดละข้อ" style="margin-top:8px"></textarea><button style="width:100%;margin-top:8px">บันทึก setup (ชื่อซ้ำ = แก้ไข)</button></form></div>
-<h2>บัญชีและความเสี่ยง</h2>
-<form class=card data-form=cfg>
-<div class=row><div><label>สกุลเงิน</label><select name=currency>${['$','¢','฿'].map(x => `<option ${c.currency === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-<div><label>ทุนในพอร์ต</label><input name=capital type=number step=any value="${c.capital}"></div></div>
-<div class=row><div><label>เสี่ยงต่อไม้ (%)</label><input name=risk_pct type=number step=any value="${c.risk_pct}"></div>
-<div><label>ขนาดสัญญาต่อ 1 lot</label><input name=contract type=number step=any value="${c.contract}"></div></div>
-<button style="margin-top:12px">บันทึก</button></form>
-<h2>นำเข้าจาก MT5</h2><div class=card><p class=k>ใน MT5: แท็บ History → คลิกขวา → Report → เลือกรายงาน Positions แล้วบันทึกเป็น CSV (หรือเปิดใน Excel แล้ว Save as CSV) ไม้ที่ซ้ำกับที่มีอยู่จะข้ามให้</p><input type=file id=imp accept=".csv,.txt,.tsv"></div>
-<h2>ข้อมูล</h2><div class=row><button class=g data-act=export>สำรองข้อมูล (JSON)</button><button class=g data-act=out>ออกจากระบบ</button></div>`;
+  return `<section class=card><h3>ธีม</h3><div class=sw>${[['auto', 'อัตโนมัติ'], ['light', 'สว่าง'], ['dark', 'มืด']].map(([k, v]) => `<button data-act=theme data-v=${k} class="${THEME === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+<h3 style="margin-top:18px">ภาษา / Language</h3>${langSw()}</section>
+<section class=card><h3>บัญชีและความเสี่ยง</h3><form data-form=cfg>
+<div class=row><div><label class=f>สกุลเงิน</label><select name=currency>${['$', '¢', '฿'].map(x => `<option ${c.currency === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+<div><label class=f>ทุนในพอร์ต</label><input name=capital type=number step=any value="${c.capital}"></div></div>
+<div class=row><div><label class=f>เสี่ยงต่อไม้ (%)</label><input name=risk_pct type=number step=any value="${c.risk_pct}"></div>
+<div><label class=f>ขนาดสัญญาต่อ 1 lot</label><input name=contract type=number step=any value="${c.contract}"></div></div>
+<button class=btn style="margin-top:16px">บันทึก</button></form></section>
+<section class=card><h3>นำเข้าจาก MT5</h3><p class=k style="margin-top:0">ใน MT5: แท็บ History → คลิกขวา → Report → เลือกรายงาน Positions แล้วบันทึกเป็น CSV (หรือเปิดใน Excel แล้ว Save as CSV) ไม้ที่ซ้ำกับที่มีอยู่จะข้ามให้</p><input type=file id=imp accept=".csv,.txt,.tsv"></section>
+<section class=card><h3>ข้อมูล</h3><div class=row><button class="btn g" data-act=export>สำรองข้อมูล (JSON)</button><button class="btn g" data-act=out>ออกจากระบบ</button></div></section>`;
 }
 
 function openTrade(id) {
-  const t = S.trades.find(x => x.id === id), d = $('#dlg');
-  d.innerHTML = `<div class=row><h1>${esc(t.symbol)} ${t.side === 'buy' ? 'Buy' : 'Sell'}</h1><button class=g onclick="this.closest('dialog').close()" style="flex:none">✕</button></div>
-<p class=k>เข้า ${t.entry} · SL ${t.sl} · TP ${t.tp ?? '-'} · ${t.size ?? '-'} lot<br>เช็คกฎ ${t.rules_ok}/${t.rules_total} · มั่นใจ ${t.confidence}/5</p>
-<p>${esc(t.reason)}</p><div id=chartimg></div><p class=k>${(t.emotions || []).map(esc).join(' · ')}</p>
-<form data-form=close data-id="${t.id}">
-<div class=row><div><label>ราคาออก</label><input name=exit_price type=number step=any value="${t.exit_price ?? ''}" required></div>
-<div><label>กำไร/ขาดทุน (${cur()})</label><input name=pnl type=number step=any value="${t.pnl ?? ''}" required></div></div>
-<label>เวลาปิด</label><input type=datetime-local name=closed_at value="${t.closed_at ? toLocal(t.closed_at) : localNow()}">
-<label class=chk style="margin-top:12px"><input type=checkbox name=plan ${t.followed_plan ? 'checked' : ''}> ทำตามแผน</label>
-<label>บันทึกหลังปิด</label><textarea name=notes rows=3>${esc(t.notes || '')}</textarea>
-<div class=row style="margin-top:12px"><button>บันทึก</button><button type=button class=d data-act=deltrade data-id="${t.id}">ลบ</button></div></form>`;
+  const t = S.trades.find(x => x.id === id), d = $('#dlg'), r = rOf(t);
+  d.innerHTML = `<div class=row style="margin-bottom:10px"><div class=row style="gap:12px;flex-wrap:nowrap"><div class="sd ${t.side === 'buy' ? 'b' : 's'}">${t.side === 'buy' ? 'B' : 'S'}</div><div><b style="font-size:18px">${esc(t.symbol)}</b><div class=k>${fdate(t.opened_at)}</div></div></div><button class="ib n" onclick="this.closest('dialog').close()">✕</button></div>
+<div class=tiles style="grid-template-columns:repeat(3,1fr)"><div class=tile><small>Entry</small><b style="font-size:16px">${t.entry}</b></div><div class=tile><small>SL</small><b style="font-size:16px">${t.sl}</b></div><div class=tile><small>TP</small><b style="font-size:16px">${t.tp ?? '-'}</b></div></div>
+<p class=k style="margin:12px 0 4px">${t.size ?? '-'} lot</p><p class=k style="margin:0">เช็คกฎ ${t.rules_ok}/${t.rules_total} · มั่นใจ ${t.confidence}/5</p>
+${r != null ? `<p class="num ${cls(r)}" style="font-weight:700;margin:8px 0 0">${r.toFixed(2)}R</p>` : ''}
+${t.reason ? `<p>${esc(t.reason)}</p>` : ''}<p class=k>${(t.emotions || []).map(esc).join(' · ')}</p><div id=chartimg></div>
+<form data-form=close data-id="${t.id}"><div class=row><div><label class=f>ราคาออก</label><input name=exit_price type=number step=any value="${t.exit_price ?? ''}" required></div>
+<div><label class=f>กำไร/ขาดทุน (${cur()})</label><input name=pnl type=number step=any value="${t.pnl ?? ''}" required></div></div>
+<label class=f>เวลาปิด</label><input type=datetime-local name=closed_at value="${t.closed_at ? toLocal(t.closed_at) : localNow()}">
+<label class=chk style="margin-top:10px"><input type=checkbox name=plan ${t.followed_plan ? 'checked' : ''}> ทำตามแผน</label>
+<label class=f>บันทึกหลังปิด</label><textarea name=notes rows=3>${esc(t.notes || '')}</textarea>
+<div class=row style="margin-top:14px"><button class=btn>บันทึก</button><button type=button class="btn d" data-act=deltrade data-id="${t.id}">ลบ</button></div></form>`;
   d.showModal();
-  if (t.chart_path) sb.storage.from('charts').createSignedUrl(t.chart_path, 600).then(r => { if (r.data) $('#chartimg').innerHTML = `<img src="${r.data.signedUrl}" style="width:100%;border-radius:8px;margin:8px 0">`; });
+  if (t.chart_path) sb.storage.from('charts').createSignedUrl(t.chart_path, 600).then(r => { if (r.data) $('#chartimg').innerHTML = `<img src="${r.data.signedUrl}" alt="" style="width:100%;border-radius:14px;margin:8px 0">`; });
 }
 
-// ---------- data ----------
+// ---------- data + shell ----------
 async function load() {
   const [t, r, c, p] = await Promise.all([
     sb.from('trades').select('*').order('opened_at', {ascending:false}).range(0, 4999),
@@ -286,48 +528,57 @@ async function load() {
     sb.from('settings').select('*').maybeSingle(),
     sb.from('playbook').select('*').order('name')
   ]);
-  S.play = p.data || [];
   if (t.error) return toast(t.error.message);
+  S.play = p.data || [];
   S.trades = t.data; S.rules = r.data || [];
   if (c.data) S.cfg = {...S.cfg, ...c.data};
   render();
 }
-
+const VIEWS = {dash, log:logView, hist:histView, cal:calView, stats:statsView, play:playView, risk:riskView, set:setView};
 function render() {
   if (!S.user) { $('#app').innerHTML = authView(); return; }
-  const v = {dash, log:logView, hist:histView, cal:calView, stats:statsView, risk:riskView, set:setView}[S.view]();
-  $('#app').innerHTML = `<main>${v}</main><nav>${NAV.map(([k, l]) => `<a href="#${k}" class="${S.view === k ? 'on' : ''}">${l}</a>`).join('')}</nav>`;
+  $('#app').innerHTML = `<aside class=side><div class=brand><div class=logo>${ic('logo', 26)}</div><div><b style="font-size:18px">สมุดเทรด</b><div class=k style="font-size:12px">จดเหตุผลก่อนกดเข้า</div></div></div>
+${NAV.map(([g, items]) => `<div class=grp>${g}</div>` + items.map(([k, l, i]) => `<a class="nv ${S.view === k ? 'on' : ''}" href="#${k}">${ic(i)}<span>${l}</span></a>`).join('')).join('')}
+<div class=sp></div><div class=row style="flex:none;margin-top:14px"><div class=n>${langSw()}</div></div><div style="margin-top:12px"><span class=badge>${esc(S.user.email || '')}</span></div></aside><div class=scrim data-act=drawer></div>
+<div class=content><header class=top><button class="ib menu" data-act=drawer aria-label=menu>${ic('menu')}</button><h1>${TITLE[S.view]}</h1></header><main>${VIEWS[S.view]()}</main></div>
+<nav class=bnav><a href="#dash" class="${S.view === 'dash' ? 'on' : ''}">${ic('dash', 22)}<span>ภาพรวม</span></a><a href="#hist" class="${S.view === 'hist' ? 'on' : ''}">${ic('list', 22)}<span>เทรด</span></a><a href="#log" class=fab aria-label="new trade">${ic('plus', 28)}</a><a href="#stats" class="${S.view === 'stats' ? 'on' : ''}">${ic('chart', 22)}<span>วิเคราะห์</span></a><button data-act=drawer>${ic('more', 22)}<span>เพิ่มเติม</span></button></nav>`;
 }
 
-// ---------- events ----------
 const FORMS = {
   risk(e) {
     const f = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, +v]));
-    const p = f.wr / 100, r = f.risk / 100, N = 1000, ex = p * f.w - (1 - p) * f.l;
-    let ruin = 0, pass = 0, br = 0; const fin = [], st = {};
+    const p = f.wr / 100, r = f.risk / 100, N = 1000, ex = p * f.w - (1 - p) * f.l, KS = [3, 5, 7, 10, 15];
+    let ruin = 0, up = 0, pass = 0, bd = 0, bt = 0; const fin = [], mdd = [], st = {}, paths = [];
     for (let i = 0; i < N; i++) {
-      let eq = 1, pk = 1, cur = 0, mx = 0, dd = 0;
-      for (let j = 0; j < f.n; j++) { const w = Math.random() < p; eq *= 1 + r * (w ? f.w : -f.l); pk = Math.max(pk, eq); dd = Math.max(dd, 1 - eq / pk); cur = w ? 0 : cur + 1; mx = Math.max(mx, cur); }
-      fin.push(eq); if (dd * 100 >= f.ruin) ruin++;
-      for (let k = 3; k <= 8; k++) if (mx >= k) st[k] = (st[k] || 0) + 1;
+      let eq = 1, pk = 1, cu = 0, mx = 0, dd = 0; const path = i < 30 ? [1] : null;
+      for (let j = 0; j < f.n; j++) { const w = Math.random() < p; eq *= 1 + r * (w ? f.w : -f.l); pk = Math.max(pk, eq); dd = Math.max(dd, 1 - eq / pk); cu = w ? 0 : cu + 1; mx = Math.max(mx, cu); if (path) path.push(eq); }
+      fin.push(eq); mdd.push(dd); if (dd * 100 >= f.ruin) ruin++; if (eq > 1) up++; if (path) paths.push(path);
+      KS.forEach(k => { if (mx >= k) st[k] = (st[k] || 0) + 1; });
       let b = 1, res = 0;
       for (let d = 0; d < f.days && !res; d++) {
-        const s = b;
+        const s0 = b;
         for (let j = 0; j < f.pd; j++) {
           b += r * (Math.random() < p ? f.w : -f.l);
-          if (s - b >= f.dl / 100 || 1 - b >= f.ml / 100) { res = -1; break; }
+          if (s0 - b >= f.dl / 100) { res = -1; break; }
+          if (1 - b >= f.ml / 100) { res = -2; break; }
           if (b - 1 >= f.tg / 100) { res = 1; break; }
         }
       }
-      if (res === 1) pass++; else if (res === -1) br++;
+      if (res === 1) pass++; else if (res === -1) bd++; else if (res === -2) bt++;
     }
-    fin.sort((a, b) => a - b);
-    const q = x => ((fin[Math.floor(x * (N - 1))] - 1) * 100).toFixed(1) + '%', pc = x => (x / N * 100).toFixed(0) + '%';
-    const row = (a, b) => `<div class=tr style="cursor:default"><span>${a}</span><b>${b}</b></div>`;
-    $('#riskout').innerHTML = `<h2>ค่าคาดหวังต่อไม้</h2><div class=card><div class="v ${cls(ex)}">${ex.toFixed(2)}R</div><div class=k>ประมาณ ${(ex * f.risk).toFixed(2)}% ของพอร์ตต่อไม้</div></div>
-<h2>โอกาสแพ้ติดกันภายใน ${f.n} ไม้</h2><div class=card>${[3,4,5,6,7,8].map(k => row('อย่างน้อย ' + k + ' ไม้ติด', pc(st[k] || 0))).join('')}</div>
-<h2>Monte Carlo 1,000 แบบ</h2><div class=card>${row('พอร์ตสุดท้าย แย่ (5%)', q(.05))}${row('พอร์ตสุดท้าย กลาง', q(.5))}${row('พอร์ตสุดท้าย ดี (95%)', q(.95))}${row('โอกาสพัง (ลด ' + f.ruin + '%)', pc(ruin))}</div>
-<h2>จำลองสอบ Prop Firm</h2><div class=card>${row('ผ่าน', pc(pass))}${row('ทะลุเพดานขาดทุน', pc(br))}${row('หมดเวลาก่อนถึงเป้า', pc(N - pass - br))}</div>`;
+    fin.sort((a, b) => a - b); mdd.sort((a, b) => a - b);
+    const q = x => cash(f.cap * fin[Math.floor(x * (N - 1))]), pc = x => (x / N * 100).toFixed(1) + '%';
+    paths.sort((a, b) => a[a.length - 1] - b[b.length - 1]);
+    const all = paths.flat(), lo = Math.min(...all, 1), hi = Math.max(...all, 1), W = 320, H = 170, rg = hi - lo || 1;
+    const X = i => i / f.n * W, Y = v => 6 + (hi - v) / rg * (H - 12);
+    const line = (a, st2) => `<polyline points="${a.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" ${st2} stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    const chart = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block"><line x1="0" x2="${W}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}" style="stroke:var(--bd2)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>${paths.map(a => line(a, 'style="stroke:var(--ac2);opacity:.28" stroke-width="1.2"')).join('')}${line(paths[Math.floor(paths.length / 2)], 'style="stroke:var(--gold)" stroke-width="2.6"')}</svg>`;
+    const lossStep = 1 - r * f.l, tile = (l, v, c = '') => `<div class=tile><small>${l}</small><b class="${c}">${v}</b></div>`;
+    $('#riskout').innerHTML = `<section class=card><h3>ค่าคาดหวังต่อไม้</h3><div class=tiles>${tile('ค่าคาดหวังต่อไม้', ex.toFixed(2) + 'R', cls(ex))}${tile('Reward : Risk', '1 : ' + (f.w / f.l).toFixed(2))}${tile('% ของพอร์ตต่อไม้', (ex * f.risk).toFixed(2) + '%', cls(ex))}</div>
+<div class="note ${ex > 0 ? '' : 'bad'}" style="margin-top:12px">${ex > 0 ? 'ระบบนี้มีความได้เปรียบชัดเจน ถ้าทำตามแผนต่อเนื่อง' : 'ค่าคาดหวังติดลบ ระบบนี้ขาดทุนในระยะยาวแม้ทำตามแผน'}</div></section>
+<section class=card><h3>ทดสอบแพ้ติดกัน</h3><div class=scx><table><thead><tr><th>แพ้ติดกัน</th><th>โอกาสเจอ</th><th>ทุนเหลือ</th><th>ลดลง</th></tr></thead><tbody>${KS.map(k => `<tr><td>${k} ไม้</td><td class=num>${(st[k] ? st[k] / N * 100 : 0) > 99 ? '>99%' : (st[k] ? st[k] / N * 100 : 0).toFixed(1) + '%'}</td><td class=num>${cash(f.cap * Math.pow(lossStep, k))}</td><td class="num neg">-${((1 - Math.pow(lossStep, k)) * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div><p class=k style="margin:10px 0 0">เตรียมใจไว้ว่าการแพ้ติดกันที่มีโอกาสเกิน 50% จะเกิดขึ้นจริง</p></section>
+<section class=card><h3>จำลองอนาคต 1,000 แบบ (Monte Carlo)</h3>${chart}<div class=tiles style="margin-top:14px">${tile('โอกาสพอร์ตลด ' + f.ruin + '%', pc(ruin), ruin ? 'neg' : '')}${tile('โอกาสจบด้วยกำไร', pc(up), 'pos')}${tile('ทุนปลายทาง (กลางๆ)', q(.5))}${tile('กรณีแย่ 5%', q(.05))}${tile('กรณีดี 5%', q(.95))}${tile('Drawdown ที่น่าจะเจอ', (mdd[Math.floor(N / 2)] * 100).toFixed(0) + '%')}</div></section>
+<section class=card><h3>จำลองสอบ Prop Firm</h3><div class=tiles style="grid-template-columns:repeat(2,1fr)">${tile('ผ่าน', pc(pass), 'pos')}${tile('ตกเพราะขาดทุนต่อวัน', pc(bd), bd ? 'neg' : '')}${tile('ตกเพราะขาดทุนรวม', pc(bt), bt ? 'neg' : '')}${tile('หมดเวลาก่อนถึงเป้า', pc(N - pass - bd - bt))}</div></section>`;
   },
   async auth(e) {
     const f = new FormData(e.target), a = {email:f.get('email'), password:f.get('pw')}, up = e.submitter.value === 'up';
@@ -382,7 +633,11 @@ const FORMS = {
 };
 const ACT = {
   out: () => sb.auth.signOut(),
+  lang: el => { LANG = el.dataset.v; try { localStorage.setItem('lang', LANG); } catch {} render(); },
+  theme: el => { THEME = el.dataset.v; try { localStorage.setItem('theme', THEME); } catch {} applyTheme(); render(); },
+  drawer: () => document.querySelector('.side')?.classList.toggle('open'),
   risk: () => { location.hash = 'risk'; },
+  mode: el => { S.mode = el.dataset.v; render(); },
   userstats() {
     const c = closed().filter(t => rOf(t) != null);
     if (c.length < 5) return toast('ต้องมีไม้ที่ปิดและมี SL อย่างน้อย 5 ไม้');
@@ -394,6 +649,7 @@ const ACT = {
   open: el => openTrade(el.dataset.id),
   prev: () => { S.cal = new Date(S.cal.getFullYear(), S.cal.getMonth() - 1, 1); render(); },
   next: () => { S.cal = new Date(S.cal.getFullYear(), S.cal.getMonth() + 1, 1); render(); },
+  today: () => { S.cal = new Date(); render(); },
   async delplay(el) { await sb.from('playbook').delete().eq('id', el.dataset.id); load(); },
   async delrule(el) { await sb.from('rules').delete().eq('id', el.dataset.id); load(); },
   async deltrade(el) {
@@ -406,17 +662,18 @@ const ACT = {
   usesize() { const v = $('#calcout').dataset.lots; if (v) $('[name=size]').value = v; },
   export() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({trades:S.trades, rules:S.rules, cfg:S.cfg}, null, 1)], {type:'application/json'}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({trades:S.trades, rules:S.rules, playbook:S.play, cfg:S.cfg}, null, 1)], {type:'application/json'}));
     a.download = 'trading-journal.json'; a.click();
   }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el) ACT[el.dataset.act]?.(el); });
 document.addEventListener('submit', e => { const f = e.target.dataset.form; if (f) { e.preventDefault(); FORMS[f](e); } });
 document.addEventListener('input', e => {
+  if (e.target.id === 'q') { S.q = e.target.value; $('#list').innerHTML = histList(); return; }
   const f = e.target.form; if (!f || f.dataset.form !== 'trade') return;
   if (e.target.name === 'setup') {
     const p = S.play.find(x => x.name.toLowerCase() === e.target.value.trim().toLowerCase()), r = p ? p.rules.split('\n').map(x => x.trim()).filter(Boolean) : [];
-    $('#pbrules').innerHTML = r.length ? `<label>กฎของ ${esc(p.name)}</label>` + r.map(x => `<label class=chk><input type=checkbox class=rule> ${esc(x)}</label>`).join('') : '';
+    $('#pbrules').innerHTML = r.length ? `<label class=f>กฎของ ${esc(p.name)}</label>` + r.map(x => `<label class=chk><input type=checkbox class=rule> ${esc(x)}</label>`).join('') : '';
     return;
   }
   const en = +f.entry.value, sl = +f.sl.value, o = $('#calcout');
@@ -424,7 +681,10 @@ document.addEventListener('input', e => {
   const risk = S.cfg.capital * S.cfg.risk_pct / 100, lots = risk / (Math.abs(en - sl) * S.cfg.contract);
   o.dataset.lots = lots.toFixed(2); o.textContent = `เสี่ยง ${cur()}${risk.toFixed(2)} → ${lots.toFixed(2)} lot`;
 });
+const showPrev = file => { const im = $('#prev'); if (!im) return; if (file) { im.src = URL.createObjectURL(file); im.style.display = 'block'; } else im.style.display = 'none'; };
 document.addEventListener('change', async e => {
+  if (e.target.id === 'period') { S.period = e.target.value; render(); return; }
+  if (e.target.name === 'chart') { showPrev(e.target.files[0]); return; }
   if (e.target.id !== 'imp' || !e.target.files[0]) return;
   const rows = parseCSV(await e.target.files[0].text()), list = rows.length > 1 ? mt5rows(rows) : null;
   e.target.value = '';
@@ -437,10 +697,27 @@ document.addEventListener('change', async e => {
   }
   toast(`นำเข้า ${fresh.length} ไม้ (ข้ามที่ซ้ำ ${list.length - fresh.length})`); load();
 });
-const route = () => { const h = location.hash.slice(1); S.view = ['dash','log','hist','cal','stats','risk','set'].includes(h) ? h : 'dash'; render(); window.scrollTo(0, 0); };
+document.addEventListener('paste', e => {
+  const inp = $('[name=chart]'); if (!inp) return;
+  const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (!f) return;
+  const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; showPrev(f);
+});
+let gk = 0;
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const d = $('#dlg'); if (d.open) d.close(); document.querySelector('.side')?.classList.remove('open'); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey || !S.user) return;
+  const k = e.key.toLowerCase();
+  if (k === 'n') { e.preventDefault(); location.hash = 'log'; }
+  else if (k === '/') { e.preventDefault(); location.hash = 'hist'; setTimeout(() => $('#q')?.focus(), 60); }
+  else if (gk && Date.now() - gk < 1200) { const m = {d:'dash', t:'hist', c:'cal', s:'stats', p:'play', r:'risk'}[k]; gk = 0; if (m) location.hash = m; }
+  else if (k === 'g') gk = Date.now();
+});
+$('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+const route = () => { const h = location.hash.slice(1); S.view = VIEWS[h] ? h : 'dash'; render(); window.scrollTo(0, 0); };
 addEventListener('hashchange', route);
 sb.auth.onAuthStateChange((_, s) => { S.user = s?.user || null; S.user ? load() : render(); });
 route();
+
 </script>
 </body>
 </html>
