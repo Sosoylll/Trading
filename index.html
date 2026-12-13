@@ -282,6 +282,7 @@ Object.assign(EN, {'บัญชีและยอดเงิน':'Accounts and
 'ฝาก / ถอนเงิน':'Deposit / withdraw','ฝาก':'Deposit','ถอน':'Withdraw','ลบบัญชี':'Delete account','เพิ่มบัญชี':'Add account','ชื่อบัญชี':'Account name','สกุลเงินของบัญชี':'Account currency','เงินตั้งต้น (สกุลของบัญชี)':'Starting money (account currency)','จำนวนเงิน':'Amount','หมายเหตุ (ไม่บังคับ)':'Note (optional)',
 'ยังไม่มีตารางบัญชี ให้รัน SQL ชุดใหม่ (ไฟล์ schema4.sql) ใน Supabase หนึ่งครั้ง แล้วรีเฟรช':'The accounts table is missing. Run the new SQL (schema4.sql) once in Supabase, then refresh.'});
 RX.push([/^(\d+) ไม้ · กำไรเทรด (.+)$/, '$1 trades · trading P/L $2'], [/^จำนวนเงิน \((.+)\)$/, 'Amount ($1)']);
+Object.assign(EN, {'ล้างฟอร์ม':'Clear form'});
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMO = ['มั่นใจ','ใจเย็น','กลัวพลาด','FOMO','โลภ','ล้างแค้น','เบื่อ','เครียด'];
@@ -464,7 +465,7 @@ ${S.guide.length ? `<details class=card><summary>คู่มือเทคน�
 <div class=row>${inp('exit_price', 'ราคาออก')}${inp('pnl', 'กำไร/ขาดทุน (ตามสกุลที่เลือก)')}</div>
 <label class=f>เวลาปิด</label><input type=datetime-local name=closed_at value="${localNow()}"></details>
 <section class=card><h3>รูปกราฟตอนเข้า (ไม่บังคับ)</h3><input type=file name=chart accept="image/*"><p class=k style="margin:8px 0 0">เลือกไฟล์ หรือกด Ctrl+V วางภาพหน้าจอ</p><img id=prev alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px"></section>
-<button class=btn style="width:100%;padding:16px">บันทึกไม้นี้</button></form>`;
+<button class=btn style="width:100%;padding:16px">บันทึกไม้นี้</button><button type=button class="btn g sm n" style="width:100%;margin-top:10px" data-act=cleardraft>ล้างฟอร์ม</button></form>`;
 }
 
 const FL = {all:'ทั้งหมด', open:'เปิดอยู่', win:'ชนะ', loss:'แพ้', norea:'ยังไม่ได้จดเหตุผล'};
@@ -725,6 +726,7 @@ ${NAV.map(([g, items]) => `<div class=grp>${g}</div>` + items.map(([k, l, i]) =>
 <div class=content><header class=top><button class="ib menu" data-act=drawer aria-label=menu>${ic('menu')}</button><h1>${TITLE[S.view]}</h1>${S.accts.length ? `<select id=acsel class=acsel><option value=all>ทุกบัญชี</option>${S.accts.map(a => `<option value="${a.id}" ${S.acct === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}${S.all.some(t => !t.account_id) ? `<option value=none ${S.acct === 'none' ? 'selected' : ''}>ไม่ระบุบัญชี</option>` : ''}</select>` : ''}</header><main>${VIEWS[S.view]()}</main></div>
 <nav class=bnav><a href="#dash" class="${S.view === 'dash' ? 'on' : ''}">${ic('dash', 22)}<span>ภาพรวม</span></a><a href="#hist" class="${S.view === 'hist' ? 'on' : ''}">${ic('list', 22)}<span>เทรด</span></a><a href="#log" class=fab aria-label="new trade">${ic('plus', 28)}</a><a href="#stats" class="${S.view === 'stats' ? 'on' : ''}">${ic('chart', 22)}<span>วิเคราะห์</span></a><button data-act=drawer>${ic('more', 22)}<span>เพิ่มเติม</span></button></nav>`;
   if (S.view === 'chart') mountChart($('#cbox'));
+  if (S.view === 'log') restoreDraft();
   if (S.view === 'guide') document.querySelectorAll('[data-p]').forEach(el => sb.storage.from('charts').createSignedUrl(el.dataset.p, 600).then(r => { if (r.data) el.innerHTML = `<img data-act=zoomimg src="${r.data.signedUrl}" alt="" style="width:100%;border-radius:14px;cursor:zoom-in">`; }));
 }
 
@@ -791,7 +793,7 @@ const FORMS = {
       delete row.ccy; ({error} = await sb.from('trades').insert(row));
     }
     if (error) return toast(error.message);
-    LASTCCY = f.get('ccy') || 'USD'; try { localStorage.setItem('ccy', LASTCCY); } catch {}
+    LASTCCY = f.get('ccy') || 'USD'; try { localStorage.setItem('ccy', LASTCCY); localStorage.removeItem('draft'); } catch {}
     location.hash = 'hist'; await load();
   },
   async close(e) {
@@ -861,9 +863,26 @@ const FORMS = {
     toast('บันทึกแล้ว'); load();
   }
 };
+let RESTORING = false;
+const draftOf = f => { const d = {rules:[...f.querySelectorAll('.rule')].map(c => c.checked)}; new FormData(f).forEach((v, k) => { if (typeof v === 'string' && !/^(opened_at|closed_at)$/.test(k)) (d[k] ||= []).push(v); }); return d; };
+const saveDraft = e => { if (RESTORING) return; const f = e.target.closest?.('form[data-form=trade]'); if (!f) return; try { localStorage.setItem('draft', JSON.stringify(draftOf(f))); } catch {} };
+document.addEventListener('input', saveDraft); document.addEventListener('change', saveDraft);
+function restoreDraft() {
+  let d; try { d = JSON.parse(localStorage.getItem('draft') || 'null'); } catch {}
+  const f = $('form[data-form=trade]'); if (!d || !f) return;
+  RESTORING = true;
+  [...f.elements].forEach(el => {
+    if (!el.name || el.type === 'file' || !d[el.name]) return;
+    if (el.type === 'radio' || el.type === 'checkbox') el.checked = d[el.name].includes(el.value);
+    else { el.value = d[el.name][0]; el.dispatchEvent(new Event('input', {bubbles:true})); }
+  });
+  f.querySelectorAll('.rule').forEach((c, i) => c.checked = !!(d.rules || [])[i]);
+  RESTORING = false;
+}
 const ACT = {
   out: () => sb.auth.signOut(),
   lang: el => { LANG = el.dataset.v; try { localStorage.setItem('lang', LANG); } catch {} render(); },
+  cleardraft: () => { try { localStorage.removeItem('draft'); } catch {} render(); },
   pal: el => { PAL = el.dataset.v; try { localStorage.setItem('pal', PAL); } catch {} applyTheme(); render(); },
   day: el => { S.day = S.day === el.dataset.d ? null : el.dataset.d; render(); },
   zoomimg: el => {
