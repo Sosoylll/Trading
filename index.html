@@ -160,6 +160,7 @@ main{padding:28px 32px 60px}.top{padding:16px 32px}
 .pal .pv{display:flex;height:42px}.pal .pv i{flex:1}.pal .pv i:first-child{flex:2.4}
 .pal b{display:block;padding:10px 12px;font-weight:600}
 .cbox{height:min(68vh,560px);min-height:360px;border-radius:16px;overflow:hidden;background:var(--s1);border:1px solid var(--bd)}
+.acsel{margin-left:auto;width:auto;max-width:46vw;padding:8px 12px;font-size:14px;border-radius:12px}
 dialog#zm{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#000}
 dialog#zm img{width:100%;height:100%;object-fit:contain}
 dialog#zm button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:2}
@@ -276,6 +277,11 @@ Object.assign(EN, {'กราฟสด':'Live chart','คู่มือเท�
 'ยังไม่มีตารางคู่มือ ให้รัน SQL ชุดใหม่ (ไฟล์ schema4.sql) ใน Supabase หนึ่งครั้ง แล้วรีเฟรช':'The guide table is missing. Run the new SQL (schema4.sql) once in Supabase, then refresh.',
 'ยังต้องรัน SQL ชุดใหม่ก่อน':'Run the new SQL first','ทอง XAUUSD':'Gold XAUUSD','ดัชนีดอลลาร์ DXY':'Dollar index DXY','ยังไม่มีการ์ด · ตัวอย่างหัวข้อ: ชื่อเทคนิค / ใช้เมื่อตลาดเป็นแบบไหน / เงื่อนไขเข้า / ตั้ง SL ตรงไหน / ตั้ง TP ตรงไหน / ความผิดพลาดที่เคยเจอ':'No cards yet. Suggested fields: name / when to use / entry / SL / TP / mistakes.'});
 Object.assign(EN, {'รูปตัวอย่างกราฟ (ไม่บังคับ)':'Example chart image (optional)','มีรูปแนบแล้ว เลือกไฟล์ใหม่เพื่อแทนที่':'Image attached. Choose a new file to replace it.'});
+Object.assign(EN, {'บัญชีและยอดเงิน':'Accounts and balance','ทุกบัญชี':'All accounts','ไม่ระบุบัญชี':'No account','ไม่ระบุ':'None','บัญชี':'Account','ยอดเงินรวม':'Total balance','กำไรเทรดสุทธิ':'Net trading P/L','เงินตั้งต้น ฝาก ถอน สุทธิ':'Net start, deposits, withdrawals','กราฟยอดเงินในบัญชี':'Account balance chart',
+'รวมเงินตั้งต้น เงินฝาก/ถอน และกำไรขาดทุนจากไม้ที่ปิด แสดงเป็นดอลลาร์ · เลือกบัญชีที่มุมขวาบนเพื่อดูทีละบัญชี':'Includes starting money, deposits/withdrawals and P/L from closed trades, shown in dollars. Pick an account at the top right to view one at a time.',
+'ฝาก / ถอนเงิน':'Deposit / withdraw','ฝาก':'Deposit','ถอน':'Withdraw','ลบบัญชี':'Delete account','เพิ่มบัญชี':'Add account','ชื่อบัญชี':'Account name','สกุลเงินของบัญชี':'Account currency','เงินตั้งต้น (สกุลของบัญชี)':'Starting money (account currency)','จำนวนเงิน':'Amount','หมายเหตุ (ไม่บังคับ)':'Note (optional)',
+'ยังไม่มีตารางบัญชี ให้รัน SQL ชุดใหม่ (ไฟล์ schema4.sql) ใน Supabase หนึ่งครั้ง แล้วรีเฟรช':'The accounts table is missing. Run the new SQL (schema4.sql) once in Supabase, then refresh.'});
+RX.push([/^(\d+) ไม้ · กำไรเทรด (.+)$/, '$1 trades · trading P/L $2'], [/^จำนวนเงิน \((.+)\)$/, 'Amount ($1)']);
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EMO = ['มั่นใจ','ใจเย็น','กลัวพลาด','FOMO','โลภ','ล้างแค้น','เบื่อ','เครียด'];
@@ -295,12 +301,12 @@ const IC = {
 };
 const ic = (n, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 const NAV = [
-  ['ภาพรวม', [['dash','แดชบอร์ด','dash'], ['log','บันทึกไม้','plus'], ['hist','รายการเทรด','list'], ['cal','ปฏิทินกำไร','cal']]],
+  ['ภาพรวม', [['dash','แดชบอร์ด','dash'], ['log','บันทึกไม้','plus'], ['hist','รายการเทรด','list'], ['cal','ปฏิทินกำไร','cal'], ['acct','บัญชีและยอดเงิน','dash']]],
   ['วิเคราะห์', [['chart','กราฟสด','chart'], ['stats','สถิติเชิงลึก','chart'], ['play','Playbook และวินัย','book'], ['guide','คู่มือเทคนิค','book'], ['risk','Risk Lab','shield']]],
   ['ระบบ', [['set','ตั้งค่า','gear']]]
 ];
 const TITLE = Object.fromEntries(NAV.flatMap(g => g[1].map(i => [i[0], i[1]])));
-const S = {user:null, trades:[], rules:[], play:[], cfg:{currency:'$', capital:1000, risk_pct:1, contract:100, goal_day:null, stop_day:null, rest_after:3}, guide:[], guideErr:false, view:'dash', day:null, cal:new Date(), filter:'all', q:'', mode:'cards', period:'all', emo:'', side:''};
+const S = {user:null, trades:[], rules:[], play:[], cfg:{currency:'$', capital:1000, risk_pct:1, contract:100, goal_day:null, stop_day:null, rest_after:3}, all:[], accts:[], cash:[], acct:'all', acctErr:false, guide:[], guideErr:false, view:'dash', day:null, cal:new Date(), filter:'all', q:'', mode:'cards', period:'all', emo:'', side:''};
 let THEME = 'auto'; try { THEME = localStorage.getItem('theme') || 'auto'; } catch {}
 let PAL = 'emerald'; try { PAL = localStorage.getItem('pal') || 'emerald'; } catch {}
 const PALS = [{id:'emerald', n:'มรกต', h:160, s:1}, {id:'graphite', n:'กราไฟต์', h:172, s:.5}, {id:'signal', n:'เขียวสัญญาณ', h:148, s:1.1}, {id:'ocean', n:'น้ำเงินมหาสมุทร', h:218, s:1},
@@ -441,7 +447,8 @@ function logView() {
 <div class="seg bs"><label><input type=radio name=side value=buy checked><span>Buy</span></label><label><input type=radio name=side value=sell><span>Sell</span></label></div>
 <label class=f>สัญลักษณ์</label><input name=symbol required placeholder="XAUUSD" autocapitalize=characters>
 <label class=f>เวลาเข้า</label><input type=datetime-local name=opened_at value="${localNow()}" required>
-<label class=f>สกุลเงินของบัญชีที่เทรดไม้นี้</label>${ccySeg(LASTCCY)}
+${S.accts.length ? `<label class=f>บัญชี</label>${acctSel('account_id', (S.accts.find(a => a.id === S.acct) || S.accts[0]).id)}` : ''}
+<label class=f>สกุลเงินของบัญชีที่เทรดไม้นี้</label>${ccySeg((S.accts.find(a => a.id === S.acct) || S.accts[0] || {ccy:LASTCCY}).ccy)}
 <div class=row>${inp('entry', 'ราคาเข้า', 'required')}${inp('sl', 'Stop loss')}</div>
 <div class=row>${inp('tp', 'Take profit')}${inp('size', 'ขนาด (lot)')}</div>
 <div class=calc><span id=calcout class=k data-lots=""></span><button type=button class="btn g sm n" data-act=usesize>ใช้ขนาดนี้</button></div></section>
@@ -619,6 +626,7 @@ ${t.reason ? `<p>${esc(t.reason)}</p>` : ''}<p class=k>${(t.emotions || []).map(
 <label class=f>เวลาเข้า</label><input type=datetime-local name=opened_at value="${toLocal(t.opened_at)}" required>
 <div class=row><div><label class=f>ราคาเข้า</label><input name=entry type=number step=any value="${t.entry}" required></div><div><label class=f>Stop loss</label><input name=sl type=number step=any value="${t.sl}"></div></div>
 <div class=row><div><label class=f>Take profit</label><input name=tp type=number step=any value="${t.tp ?? ''}"></div><div><label class=f>ขนาด (lot)</label><input name=size type=number step=any value="${t.size ?? ''}"></div></div>
+${S.accts.length ? `<label class=f>บัญชี</label>${acctSel('account_id', t.account_id || '')}` : ''}
 <label class=f>สกุลเงินของบัญชีที่เทรดไม้นี้</label>${ccySeg(t.ccy || 'USD')}
 <label class=f>Setup / กลยุทธ์</label><input name=setup value="${esc(t.setup || '')}">
 <label class=f>ทำไมถึงเข้าไม้นี้?</label><textarea name=reason rows=3>${esc(t.reason || '')}</textarea>
@@ -629,19 +637,24 @@ ${t.reason ? `<p>${esc(t.reason)}</p>` : ''}<p class=k>${(t.emotions || []).map(
 
 // ---------- data + shell ----------
 async function load() {
-  const [t, r, c, p, g] = await Promise.all([
+  const [t, r, c, p, g, ac, cf] = await Promise.all([
     sb.from('trades').select('*').order('opened_at', {ascending:false}).range(0, 4999),
     sb.from('rules').select('*').order('sort'),
     sb.from('settings').select('*').maybeSingle(),
     sb.from('playbook').select('*').order('name'),
-    sb.from('guide').select('*').order('created_at', {ascending:false})
+    sb.from('guide').select('*').order('created_at', {ascending:false}),
+    sb.from('accounts').select('*').order('created_at'),
+    sb.from('cashflows').select('*')
   ]);
   S.guide = g.data || []; S.guideErr = !!g.error;
+  S.accts = ac.data || []; S.cash = cf.data || []; S.acctErr = !!ac.error;
   if (t.error) return toast(t.error.message);
   S.play = p.data || [];
   S.trades = t.data; S.rules = r.data || [];
   if (c.data) S.cfg = {...S.cfg, ...c.data};
-  S.trades.forEach(x => { x.pnl_raw = x.pnl; x.pnl = toUsd(x.pnl, x.ccy); });
+  S.all = t.data; S.all.forEach(x => { x.pnl_raw = x.pnl; x.pnl = toUsd(x.pnl, x.ccy); });
+  try { S.acct = localStorage.getItem('acct') || 'all'; } catch {}
+  applyAcct();
   render();
 }
 const GF = [['setup', 'Setup ที่ผูกไว้ (ไม่บังคับ)', 1], ['when_use', 'ใช้เมื่อตลาดเป็นแบบไหน'], ['entry', 'เงื่อนไขเข้า'], ['sl', 'ตั้ง SL ตรงไหน'], ['tp', 'ตั้ง TP ตรงไหน'], ['mistakes', 'ความผิดพลาดที่เคยเจอ'], ['notes', 'โน้ตเพิ่มเติม']];
@@ -669,13 +682,47 @@ function mountChart(el) {
   el.firstChild.append(s);
 }
 const chartView = () => `<div class=row style="margin-bottom:12px">${symSel()}</div><div id=cbox class=cbox></div><p class=k>กราฟนี้ใช้ดูภาพรวมเท่านั้น ราคาอาจต่างจากโบรกเกอร์ของคุณเล็กน้อย และไม่ได้เชื่อมกับบัญชี MT5</p>`;
-const VIEWS = {chart:chartView, guide:guideView, dash, log:logView, hist:histView, cal:calView, stats:statsView, play:playView, risk:riskView, set:setView};
+function applyAcct() {
+  if (!['all', 'none'].includes(S.acct) && !S.accts.some(a => a.id === S.acct)) S.acct = 'all';
+  S.trades = S.acct === 'all' ? S.all : S.all.filter(t => S.acct === 'none' ? !t.account_id : t.account_id === S.acct);
+}
+const fromUsd = (v, c) => c === 'USC' ? v * 100 : c === 'THB' ? v * (+S.cfg.thb_per_usd || 33) : v;
+function acctCalc(list, orphan) {
+  const ids = new Set(list.map(a => a.id)), ev = [];
+  list.forEach(a => ev.push({t:0, v:toUsd(+a.start_balance || 0, a.ccy)}));
+  S.cash.filter(c => ids.has(c.account_id)).forEach(c => ev.push({t:+new Date(c.at), v:toUsd(+c.amount, list.find(a => a.id === c.account_id).ccy)}));
+  const tr = S.all.filter(t => t.pnl != null && (ids.has(t.account_id) || (orphan && !t.account_id)));
+  tr.forEach(t => ev.push({t:+new Date(t.closed_at), v:t.pnl}));
+  ev.sort((a, b) => a.t - b.t);
+  let acc = 0; const series = ev.map(e => acc += e.v), pnl = tr.reduce((a, t) => a + t.pnl, 0);
+  return {series, total:acc, pnl, flow:acc - pnl, n:tr.length};
+}
+function acctView() {
+  if (S.acctErr) return '<section class=card><p class=k>ยังไม่มีตารางบัญชี ให้รัน SQL ชุดใหม่ (ไฟล์ schema4.sql) ใน Supabase หนึ่งครั้ง แล้วรีเฟรช</p></section>';
+  const scope = S.acct === 'all' ? S.accts : S.accts.filter(a => a.id === S.acct), tot = acctCalc(scope, S.acct === 'all' || S.acct === 'none');
+  const cards = S.accts.map(a => {
+    const x = acctCalc([a], false), cf = S.cash.filter(c => c.account_id === a.id).sort((p, q) => new Date(q.at) - new Date(p.at)).slice(0, 6);
+    return `<section class=card><div class=row style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><b style="font-size:17px">${esc(a.name)}</b> <span class=k>· ${a.ccy}</span><div class=k>${x.n} ไม้ · กำไรเทรด ${money(x.pnl)}</div></div>
+<div style="text-align:right"><b class=num style="font-size:20px">${fx(fromUsd(x.total, a.ccy), a.ccy)}</b>${a.ccy !== 'USD' ? `<div class="k num">≈ $${x.total.toFixed(2)}</div>` : ''}</div></div>
+<details style="margin-top:12px"><summary>ฝาก / ถอนเงิน</summary><form data-form=cash data-id="${a.id}" style="margin-top:8px"><div class=seg><label><input type=radio name=kind value=dep checked><span>ฝาก</span></label><label><input type=radio name=kind value=wd><span>ถอน</span></label></div>
+<label class=f>จำนวนเงิน (${CC[a.ccy || 'USD'].s})</label><input name=amount type=number step=any inputmode=decimal required><label class=f>หมายเหตุ (ไม่บังคับ)</label><input name=note><button class=btn style="width:100%;margin-top:12px">บันทึก</button></form>
+${cf.map(c => `<div class=tr style="cursor:default"><span>${fdate(c.at)} · <b>${c.amount < 0 ? 'ถอน' : 'ฝาก'}</b> ${fx(Math.abs(c.amount), a.ccy)}${c.note ? ' · ' + esc(c.note) : ''}</span><button class="btn g sm n" data-act=delcash data-id="${c.id}">ลบ</button></div>`).join('')}</details>
+<button class="btn d sm" style="margin-top:12px" data-act=delacct data-id="${a.id}">ลบบัญชี</button></section>`;
+  }).join('');
+  return `<div class=kpis>${kpi('ยอดเงินรวม', tot.series.length ? '$' + tot.total.toFixed(2) : '—')}${kpi('กำไรเทรดสุทธิ', money(tot.pnl), cls(tot.pnl))}${kpi('เงินตั้งต้น ฝาก ถอน สุทธิ', money(tot.flow))}</div>
+<section class=card><h3>กราฟยอดเงินในบัญชี</h3>${area(tot.series, 'var(--ac2)')}<p class=k style="margin:8px 0 0">รวมเงินตั้งต้น เงินฝาก/ถอน และกำไรขาดทุนจากไม้ที่ปิด แสดงเป็นดอลลาร์ · เลือกบัญชีที่มุมขวาบนเพื่อดูทีละบัญชี</p></section>
+${cards}
+<section class=card><h3>เพิ่มบัญชี</h3><form data-form=acct><label class=f>ชื่อบัญชี</label><input name=name required placeholder="เช่น Exness เซ็นต์"><label class=f>สกุลเงินของบัญชี</label>${ccySeg('USD')}<label class=f>เงินตั้งต้น (สกุลของบัญชี)</label><input name=start type=number step=any inputmode=decimal value=0><button class=btn style="width:100%;margin-top:12px">เพิ่มบัญชี</button></form></section>`;
+}
+const acctSel = (name, cur) => `<select name=${name}>${S.accts.map(a => `<option value="${a.id}" ${cur === a.id ? 'selected' : ''}>${esc(a.name)} (${a.ccy})</option>`).join('')}<option value="" ${cur === '' ? 'selected' : ''}>ไม่ระบุ</option></select>`;
+
+const VIEWS = {acct:acctView, chart:chartView, guide:guideView, dash, log:logView, hist:histView, cal:calView, stats:statsView, play:playView, risk:riskView, set:setView};
 function render() {
   if (!S.user) { $('#app').innerHTML = authView(); return; }
   $('#app').innerHTML = `<aside class=side><div class=brand><div class=logo>${ic('logo', 26)}</div><div><b style="font-size:18px">สมุดเทรด</b><div class=k style="font-size:12px">จดเหตุผลก่อนกดเข้า</div></div></div>
 ${NAV.map(([g, items]) => `<div class=grp>${g}</div>` + items.map(([k, l, i]) => `<a class="nv ${S.view === k ? 'on' : ''}" href="#${k}">${ic(i)}<span>${l}</span></a>`).join('')).join('')}
 <div class=sp></div><div class=row style="flex:none;margin-top:14px"><div class=n>${langSw()}</div></div><div style="margin-top:12px"><span class=badge>${esc(S.user.email || '')}</span></div></aside><div class=scrim data-act=drawer></div>
-<div class=content><header class=top><button class="ib menu" data-act=drawer aria-label=menu>${ic('menu')}</button><h1>${TITLE[S.view]}</h1></header><main>${VIEWS[S.view]()}</main></div>
+<div class=content><header class=top><button class="ib menu" data-act=drawer aria-label=menu>${ic('menu')}</button><h1>${TITLE[S.view]}</h1>${S.accts.length ? `<select id=acsel class=acsel><option value=all>ทุกบัญชี</option>${S.accts.map(a => `<option value="${a.id}" ${S.acct === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}${S.all.some(t => !t.account_id) ? `<option value=none ${S.acct === 'none' ? 'selected' : ''}>ไม่ระบุบัญชี</option>` : ''}</select>` : ''}</header><main>${VIEWS[S.view]()}</main></div>
 <nav class=bnav><a href="#dash" class="${S.view === 'dash' ? 'on' : ''}">${ic('dash', 22)}<span>ภาพรวม</span></a><a href="#hist" class="${S.view === 'hist' ? 'on' : ''}">${ic('list', 22)}<span>เทรด</span></a><a href="#log" class=fab aria-label="new trade">${ic('plus', 28)}</a><a href="#stats" class="${S.view === 'stats' ? 'on' : ''}">${ic('chart', 22)}<span>วิเคราะห์</span></a><button data-act=drawer>${ic('more', 22)}<span>เพิ่มเติม</span></button></nav>`;
   if (S.view === 'chart') mountChart($('#cbox'));
   if (S.view === 'guide') document.querySelectorAll('[data-p]').forEach(el => sb.storage.from('charts').createSignedUrl(el.dataset.p, 600).then(r => { if (r.data) el.innerHTML = `<img data-act=zoomimg src="${r.data.signedUrl}" alt="" style="width:100%;border-radius:14px;cursor:zoom-in">`; }));
@@ -732,7 +779,7 @@ const FORMS = {
       if (u.error) return toast(u.error.message);
     }
     const row = {
-      ccy:f.get('ccy') || 'USD', symbol:f.get('symbol').trim().toUpperCase(), side:f.get('side'), opened_at:new Date(f.get('opened_at')).toISOString(),
+      ccy:f.get('ccy') || 'USD', ...(f.get('account_id') !== null ? {account_id:f.get('account_id') || null} : {}), symbol:f.get('symbol').trim().toUpperCase(), side:f.get('side'), opened_at:new Date(f.get('opened_at')).toISOString(),
       entry:num('entry'), sl:num('sl') ?? num('entry'), tp:num('tp'), size:num('size'), setup:f.get('setup').trim() || null,
       reason:f.get('reason').trim(), emotions:f.getAll('emo'), confidence:+f.get('conf'),
       rules_ok:rules.filter(c => c.checked).length, rules_total:rules.length, chart_path:path,
@@ -756,6 +803,16 @@ const FORMS = {
     }).eq('id', e.target.dataset.id);
     if (error) return toast(error.message);
     $('#dlg').close(); load();
+  },
+  async cash(e) {
+    const f = new FormData(e.target), a = Math.abs(+f.get('amount')); if (!a) return;
+    const {error} = await sb.from('cashflows').insert({account_id:e.target.dataset.id, amount:f.get('kind') === 'wd' ? -a : a, note:f.get('note').trim() || null});
+    if (error) return toast(error.message); load();
+  },
+  async acct(e) {
+    const f = new FormData(e.target);
+    const {error} = await sb.from('accounts').insert({name:f.get('name').trim(), ccy:f.get('ccy') || 'USD', start_balance:+f.get('start') || 0});
+    if (error) return toast(/accounts/.test(error.message) ? 'ยังต้องรัน SQL ชุดใหม่ก่อน' : error.message); load();
   },
   async guide(e) {
     const f = new FormData(e.target), row = {title:f.get('title').trim()};
@@ -781,7 +838,7 @@ const FORMS = {
     const f = new FormData(e.target), num = k => f.get(k) === '' ? null : +f.get(k);
     const {error} = await sb.from('trades').update({
       symbol:f.get('symbol').trim().toUpperCase(), side:f.get('side'), opened_at:new Date(f.get('opened_at')).toISOString(),
-      entry:num('entry'), sl:num('sl') ?? num('entry'), tp:num('tp'), size:num('size'), setup:f.get('setup').trim() || null, reason:f.get('reason').trim(), ccy:f.get('ccy') || 'USD'
+      entry:num('entry'), sl:num('sl') ?? num('entry'), tp:num('tp'), size:num('size'), setup:f.get('setup').trim() || null, reason:f.get('reason').trim(), ccy:f.get('ccy') || 'USD', ...(f.get('account_id') !== null ? {account_id:f.get('account_id') || null} : {})
     }).eq('id', e.target.dataset.id);
     if (error) return toast(error.message);
     $('#dlg').close(); load();
@@ -833,6 +890,13 @@ const ACT = {
   prev: () => { S.cal = new Date(S.cal.getFullYear(), S.cal.getMonth() - 1, 1); render(); },
   next: () => { S.cal = new Date(S.cal.getFullYear(), S.cal.getMonth() + 1, 1); render(); },
   today: () => { S.cal = new Date(); render(); },
+  async delcash(el) { await sb.from('cashflows').delete().eq('id', el.dataset.id); load(); },
+  async delacct(el) {
+    if (!confirm('ลบบัญชีนี้? ไม้ที่ผูกไว้จะไม่ถูกลบ แต่จะกลายเป็นไม่ระบุบัญชี')) return;
+    await sb.from('accounts').delete().eq('id', el.dataset.id);
+    if (S.acct === el.dataset.id) { S.acct = 'all'; try { localStorage.setItem('acct', 'all'); } catch {} }
+    load();
+  },
   async delguide(el) { if (!confirm('ลบการ์ดนี้?')) return; const p = S.guide.find(x => x.id === el.dataset.id)?.chart_path; await sb.from('guide').delete().eq('id', el.dataset.id); if (p) sb.storage.from('charts').remove([p]); load(); },
   async delplay(el) { await sb.from('playbook').delete().eq('id', el.dataset.id); load(); },
   async delrule(el) { await sb.from('rules').delete().eq('id', el.dataset.id); load(); },
@@ -846,7 +910,7 @@ const ACT = {
   usesize() { const v = $('#calcout').dataset.lots; if (v) $('[name=size]').value = v; },
   export() {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({guide:S.guide, trades:S.trades.map(({pnl_raw, ...t}) => ({...t, pnl:pnl_raw})), rules:S.rules, playbook:S.play, cfg:S.cfg}, null, 1)], {type:'application/json'}));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({guide:S.guide, accounts:S.accts, cashflows:S.cash, trades:S.all.map(({pnl_raw, ...t}) => ({...t, pnl:pnl_raw})), rules:S.rules, playbook:S.play, cfg:S.cfg}, null, 1)], {type:'application/json'}));
     a.download = 'trading-journal.json'; a.click();
   }
 };
@@ -867,13 +931,17 @@ document.addEventListener('input', e => {
 });
 const showPrev = file => { const im = $('#prev'); if (!im) return; if (file) { im.src = URL.createObjectURL(file); im.style.display = 'block'; } else im.style.display = 'none'; };
 document.addEventListener('change', async e => {
+  if (e.target.id === 'acsel') { S.acct = e.target.value; try { localStorage.setItem('acct', S.acct); } catch {} applyAcct(); render(); return; }
+  if (e.target.name === 'account_id') {
+    const a = S.accts.find(x => x.id === e.target.value), r = a && e.target.form.querySelector(`[name=ccy][value=${a.ccy}]`); if (r) r.checked = true; return;
+  }
   if (e.target.id === 'period') { S.period = e.target.value; render(); return; }
   if (e.target.id === 'femo') { S.emo = e.target.value; render(); return; }
   if (e.target.id === 'fside') { S.side = e.target.value; render(); return; }
   if (e.target.id === 'restore' && e.target.files[0]) {
     let j; try { j = JSON.parse(await e.target.files[0].text()); } catch { e.target.value = ''; return toast('ไฟล์สำรองไม่ถูกต้อง'); }
     e.target.value = '';
-    const strip = ({id, user_id, created_at, pnl_raw, ...r}) => r, k2 = t => t.symbol + '|' + new Date(t.opened_at).getTime() + '|' + t.entry, have = new Set(S.trades.map(k2));
+    const strip = ({id, user_id, created_at, pnl_raw, account_id, ...r}) => r, k2 = t => t.symbol + '|' + new Date(t.opened_at).getTime() + '|' + t.entry, have = new Set(S.all.map(k2));
     const fresh = (j.trades || []).filter(t => t.symbol && t.opened_at && !have.has(k2(t))).map(strip);
     for (let i = 0; i < fresh.length; i += 500) { const {error} = await sb.from('trades').insert(fresh.slice(i, i + 500)); if (error) return toast(error.message); }
     const rt = new Set(S.rules.map(r => r.text)), nr = (j.rules || []).filter(r => r.text && !rt.has(r.text)).map((r, i) => ({text:r.text, sort:S.rules.length + i}));
